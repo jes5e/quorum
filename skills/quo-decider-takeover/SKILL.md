@@ -9,13 +9,13 @@ M = this session's memory folder (in Claude Code, the auto-memory directory the 
 
 ## 1. Read IN FULL (every line; no skimming, no summarising from an index)
 - M/decider_playbook.md, M/decider_state.md, and every file the playbook names as required reading.
-- If the playbook names a session supervisor that has a reference in `<this skill's base directory>/references/` (agent-director does), read it too.
+- If the playbook names a session supervisor that has a reference in `<this skill's base directory>/references/`, read it too.
 - Open older history files only to answer a specific question the state file points to.
 
 ## 2. First actions (start them together where you can)
 **From now on you own `decider_state.md`.** The old decider sends you facts to record instead of writing it.
 
-1. **Take the name.** Workers send their questions to the decider name in the state file, so this session must carry it. When the playbook names a session supervisor, it started you under that name: record your supervisor id in the state file. Otherwise, if `ListAgents` doesn't show you under that name, ask the user to rename this session now, and if another session already has that name (usually the old decider), to rename that one first.
+1. **Take the name.** Workers send their questions to the decider name in the state file, so this session must carry it. If `ListAgents` doesn't show you under it, ask the user to rename this session now, and first any other session holding that name (usually the old decider). When a supervisor started you, record your supervisor id in the state file.
 2. **Check the workers.** Run ListAgents. Tell the user at once about any "waiting" worker. Note any worker that differs from the state file.
 3. **Message the old decider and the workers.**
    - **The old decider,** by the name the state file records for it: "Taking over; send me any rulings made after decider_state.md was written." If `ListAgents` shows no old decider (it may be gone, for example after a restart), skip every step that involves it. Workers that send questions to the decider by name (quorum runs do) won't accept you from a stranger. So restart each quorum run at its next clean stop with its resume command, its `--decider` set to your name, and tell any other worker your name yourself.
@@ -41,7 +41,7 @@ Then get straight to work in that same turn. Dispatch the top-priority item and 
 ## 4. While the old decider checks you
 - **Questions:** the old decider questions you after `Takeover done`. Answer from the files, never from memory.
 - **Corrections:** when it corrects you, re-read the file it changed. When it asks you to record something in the state file, record it.
-- **The end:** its `Handover complete` ends the handover. Give the user the summary path it carries.
+- **The end:** its `Handover complete` ends the handover. Give the user the summary path it carries, if any.
 - **User corrections later:** fix them in the files then, so the next takeover gets it right.
 
 ## Standing instructions for this whole session

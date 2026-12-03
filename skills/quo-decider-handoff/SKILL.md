@@ -1,6 +1,6 @@
 ---
 name: quo-decider-handoff
-description: For a departing decider session (one that runs worker sessions and answers their questions). Refreshes its state file and playbook, proves both with a cold reader, starts and checks the successor, and finishes the handover. Run at ~75% context or when the user asks.
+description: For a departing decider session (one that runs worker sessions and answers their questions). Refreshes its state file and playbook, proves both with a cold reader, starts (or has the user start) and checks the successor, and finishes the handover. Run at ~75% context or when the user asks.
 ---
 
 # Decider handoff
@@ -53,14 +53,14 @@ Prompt it with only this (fill in the paths):
 
 ## 5. Hand over
 
-Four steps, in order. The handover isn't finished until step 4 is done, so don't stop at step 3. A session supervisor is one the playbook names; how to drive it is in its reference, `<this skill's base directory>/../quo-decider-takeover/references/<supervisor>.md` (agent-director has one). With one, nothing is renamed: each decider is started under its fixed name.
+Four steps, in order. The handover isn't finished until step 4 is done, so don't stop at step 3. A session supervisor is one the playbook names; how to drive it is in its reference, `<this skill's base directory>/../quo-decider-takeover/references/<supervisor>.md`. With one, nothing is renamed: each decider is started under its fixed name.
 
 **Why the order matters:** a quorum run accepts answers only from the session it knows as its decider, and it switches to a new decider only when its current one tells it to. So until the workers are told about the successor, you answer their questions. Answers from anyone else are ignored.
 
 1. **Start the successor.**
    - **With a supervisor:** start it yourself through the supervisor, then confirm it appears in `ListAgents`.
      - It is a Claude session in the repo directory the state file names, and its first prompt is `/quo-decider-takeover`.
-     - It runs under the fixed messaging name the playbook gives successors, so workers can message it by that name and it doesn't change when the session is resumed. Write that name in the state file before starting it.
+     - It runs under a new fixed messaging name, distinct from yours, from the playbook's naming rule (say, yours with its number one higher), so workers can tell you apart and the name survives a resume. Write that name in the state file before starting it.
    - **Without one:** first answer every question already in your inbox, since after the rename your answers come from the wrong name. Then tell the user, in plain English, up to three lines on what's in flight, then these steps, in this order:
      1. rename THIS session to the name the state file records for it;
      2. open a NEW Claude session in the repo directory the state file names;
@@ -78,6 +78,6 @@ Four steps, in order. The handover isn't finished until step 4 is done, so don't
 4. **Finish.**
    - **With a supervisor:**
      1. Write a short summary for the user to `/tmp/.quorum/decider-handoff-<successor's name>-<short-suffix>.md` on POSIX or `%TEMP%\.quorum\` on Windows, creating the folder if absent: what's in flight, and what the successor got wrong and how you fixed the files.
-     2. Send the successor "Handover complete", with the summary's path on the next line, since the user is now watching the successor.
+     2. Send the successor "Handover complete", with the summary's path on the next line, and tell the user here the successor's name and the summary's path.
      3. End your own session through the supervisor. If that's blocked, don't retry: tell the user to close this session. If the supervisor doesn't run you (the first switch to one), tell the user to close this session.
    - **Without one:** send the successor "Handover complete", then tell the user this session can be closed.

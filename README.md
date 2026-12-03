@@ -228,6 +228,7 @@ Each role's model and effort are pinned in its `agents/<role>.md` file and are n
 | `/quo-plan`, `/quo-plan-from-specs`, `/quo-write-prd`, `/quo-write-sdd`, `/quo-spec-review`, `/quo-breakdown-epic` | Opus, `high`: mistakes here carry into every Epic downstream |
 | `/quo-setup` | Opus, `high`: it writes the `CLAUDE.md` sections every other skill reads |
 | `/quo-status`, `/quo-file-issue` | Opus, `medium`: short reporting and capture |
+| `/quo-decider-handoff`, `/quo-decider-takeover`, `/quo-decider-shutdown`, `/quo-decider-resume` | Opus, `high`: the decider answers every run's questions in your place |
 
 These are minimums, and quorum leaves the setting to you. `/quo-execute` and `/quo-fix-issue` ask once at the start if your session is below `medium`, and `/quo-breakdown-epic` if it is below `high`. The other skills don't check. To change it, run `/model` or launch with `--effort <level>`. The levels are `low` < `medium` < `high` < `xhigh` < `max`.
 
