@@ -2,10 +2,11 @@
 id: b.t9j
 type: bee
 title: 'Fix-issue: design that moves after approval (decider rulings with no carrier, measurement-dependent multi-pass Issues, large inline relays)'
-status: open
-created_at: '2026-12-03T09:19:53.207589'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-03T09:19:53.207589'
+status: done
+schema_version: '0.1'
 guid: t9js2xt9a5hbmi3ktrdk4ccua7oq9bdd
 ---
 
@@ -58,3 +59,63 @@ In `/quo-fix-issue`, the design kept moving after the Analyst gate approved it, 
 - Neutral: no project figures, no bees coupling.
 - Checkpoint 1 is the evidence and a design per item, with no edits, for the operator's approval.
 
+## Closed (2026-12-03)
+
+Merged by fast-forward from `a472ec4` to `a33cf1b`, after a clean rebase. The operator's go: "ok" at Checkpoint 1, then "merge both".
+
+**Commits:** the draft and nine cold rounds; each commit message carries its round's findings, tags and word deltas.
+
+The work was Worker 2's. Its checkpoints are `~/.quorum-overseer/bt9j-checkpoint-1.md` (the diagnosis) and `-2.md`. Full test passes on the rebased head (636). The overseer ran Full test on the branch and read the execute and fix-issue diffs.
+
+**Net shipped: −68 words:**
+- fix-issue −73;
+- execute +34;
+- `agents/analyst.md` +3;
+- `agents/pm.md` −22;
+- the other role files −1 to −3.
+
+Also: `ticket_bodies.py` gains an `--issue` mode with 12 new tests, and `docs/sdd.md` and the REWRITE-BRIEF §6 amendment are updated.
+
+### What landed
+
+- **Item 1:**
+  - **Both bodies' §6:** "Operator direction that changes what the design states, at a gate or in any message, is Analyst-gate **Revise** feedback, so the Analyst checks it against the code before any role acts on it."
+  - **The fold uses the same test:** "feedback that changes nothing the design states" goes into Approve.
+  - **fix-issue's Revise shape** states what is on disk once anything has landed.
+- **Item 2:** nothing. The operator approved the multi-pass design knowingly; the measurement was of the change itself; the cost was item 1's.
+- **Item 3:**
+  - **fix-issue §5 delivers by file:** every role reads a file written by `ticket_bodies.py --issue <id> --proposal <path>` just before each fresh dispatch. The file carries the Issue body, the directive (`## Authoritative design directive`), `## Blast radius`, `## Design decisions for writers`, and the rest of the proposal verbatim.
+  - **Cut:** the who-gets-what sentences and two relay table rows.
+  - **Role files:** they read "dispatch carries" rather than "dispatch prompt carries".
+  - **`agents/analyst.md`:** asks for exact contract heading lines.
+  - **The helper was probed on 433 saved proposals:** 406 carried with no lost line; 27 refused with a true one-line error, mostly deltas.
+- **One goal sentence for the predicted window** (an unapproved return in the file), per the overseer, replacing a sentence reworded across rounds 3–7.
+
+### Declined
+
+- **Round 9 F1:** the PM no longer receives folded feedback. Folded feedback, by definition, changes nothing the design states.
+- **The carrier restructure** (an unapproved return in its own file).
+- **Ledger timestamps,** and execute's relays by file. No evidence for either.
+
+### Residuals
+
+- A delta revision with exact headings is copied without its base.
+- A compaction mid-Revise discussion loses conversation-only feedback.
+- The post-completion `**Proposal:** none` gap is out of scope; the helper exits 2 there, and §5 routes that to re-derivation.
+
+### Rollout
+
+The role files change, so:
+1. Sync.
+2. Reload the agents in every live_edit session.
+3. Every session re-reads fix-issue, execute and the changed role files.
+
+Retire the overseer's interim rule (relays inline) at the same time. Do it at a quiet point, letting a fix-issue run finish its current Issue first.
+
+### Watch: the first live_edit `/quo-fix-issue` run
+
+- Fresh dispatches cost a path, not 30–90 KB.
+- Roles act on the file's blocks.
+- A decider ruling that changes the design goes through the Analyst.
+- No role meets an unapproved return.
+- Writers don't document or test deferred work they now see in the file.

@@ -11,8 +11,9 @@ End-user docs (install, usage, the skill catalog, the workflow diagram) live in 
 ## Repo layout (only what isn't obvious)
 
 - `skills/<name>/SKILL.md` — skill prose. Frontmatter `name` and `description` are what Claude Code shows the user (other honored keys: CONTRIBUTING.md `## Skill conventions`); the body is what Claude follows when the skill runs.
-- `skills/<name>/scripts/` — cross-platform Python helpers: `quo-setup/scripts/detect_fast_path.py` (new-machine fast-path detection), `quo-breakdown-epic/scripts/scoped_marker_resolver.py` (Scoped-marker parser, also resolved by `quo-execute` and `quo-fix-issue`), `quo-execute/scripts/hive_commit.py` (hive-path resolution and deferral-encode commits), `quo-execute/scripts/ticket_bodies.py` (the ticket-text file each implementer reads), and `quo-setup/scripts/context_gauge.py` (context-usage gauge producer and reader, status-line install, opt-out marker).
+- `skills/<name>/scripts/` — cross-platform Python helpers: `quo-setup/scripts/detect_fast_path.py` (new-machine fast-path detection), `quo-breakdown-epic/scripts/scoped_marker_resolver.py` (Scoped-marker parser, also resolved by `quo-execute` and `quo-fix-issue`), `quo-execute/scripts/hive_commit.py` (hive-path resolution and deferral-encode commits), `quo-execute/scripts/ticket_bodies.py` (the ticket-text file execute's implementers and every fix-issue role read), and `quo-setup/scripts/context_gauge.py` (context-usage gauge producer and reader, status-line install, opt-out marker).
 - `agents/<role>.md` — the eight custom-subagent role contracts (`engineer`, `test-writer`, `doc-writer`, `pm`, `code-reviewer`, `test-reviewer`, `doc-reviewer`, `analyst`), each with frontmatter (`name`, `description`, `model`, `effort`, `tools`) and the role's instructions. `quo-fix-issue` dispatches the Analyst on every Issue outside its `text` class, `quo-execute` only on escalation; `quo-breakdown-epic` dispatches the PM for its traceability review; the two execution skills dispatch the implementer and reviewer roles.
+- `skills/quo-decider-*/` — the four decider-session skills (handoff, takeover, shutdown, resume). They read the project's `decider_playbook.md` and `decider_state.md` from the decider session's memory folder, not CLAUDE.md contract keys; `quo-decider-takeover/references/agent-director.md` holds orientation facts for one session supervisor, each deleted once agent-director's help carries it.
 
 The workflow chain (`quo-setup` → `quo-plan` | `quo-plan-from-specs` → `quo-breakdown-epic` → `quo-execute`, with `quo-file-issue` / `quo-fix-issue` alongside) is documented in the README; don't re-derive it from the skill files.
 
@@ -136,6 +137,8 @@ These keys appear in the *target repo's* CLAUDE.md (not this one). `quo-setup` w
 
 `quo-execute`, `quo-fix-issue`, and `quo-breakdown-epic` hard-fail with `Run /quo-setup first.` if (i) either contract section, or any required key inside it, is missing from the target repo's CLAUDE.md, or (ii) any required hive (Plans, Issues, Specs) is missing from the target repo's bees workspace. Preserve that precondition in any edit to these skills.
 
+The decider skills carry string contracts too: the messages `Takeover done` and `Handover complete` (no period), the file names `decider_playbook.md` and `decider_state.md`, and the skill names, which a supervisor's launcher (claude-secure-container's `decider` command) sends by name. `tests/test_decider_skills.py` pins them.
+
 ## Hives and status vocabulary
 
 The workflow uses three hives in the target repo:
@@ -199,7 +202,7 @@ Don't change these assignments without a concrete reason — they're load-bearin
 - Run the `Full test` command from `## Build Commands` before every commit in this repo. The structural and prose-size tests bind only if they run, and the orchestrators' per-unit close-out runs `Full test` only when CLAUDE.md requires it (`/quo-execute` also runs it once per Epic).
 - The README's skill table is the single source of truth for the user-visible skill catalog. If you add, remove, or rename a skill, update README.md to match.
 - The `description` field in a skill's frontmatter is what Claude Code uses to decide whether to invoke the skill. Keep it precise — vague descriptions cause mis-invocation.
-- Don't introduce a tmux dependency in any of the 14 portable-core skills. Tmux-dependent skills (`bees-fleet`, `bees-worktree-add`, `bees-worktree-rm`) are out of scope for the cross-platform core and mentioned only as optional later installs.
+- Don't introduce a tmux dependency in any of the 18 portable-core skills. Tmux-dependent skills (`bees-fleet`, `bees-worktree-add`, `bees-worktree-rm`) are out of scope for the cross-platform core and mentioned only as optional later installs.
 - Avoid adding stack-specific helpers (changelog tooling, license attribution, etc.) to the core — the README declares those out of scope and routes users to companion repos.
 
 ## Working on the orchestrator skills
