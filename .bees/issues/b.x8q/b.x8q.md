@@ -1,0 +1,36 @@
+---
+id: b.x8q
+type: bee
+title: 'Breakdown: a measure Task''s decision goes into the build Tasks'' body text, not as a revision (matches execute)'
+status: open
+created_at: '2026-12-03T10:26:55.798158'
+schema_version: '0.1'
+reference_materials: null
+guid: x8qr3voyfymiwoyktw45wr4z41n2reqp
+---
+
+## Description
+
+The breakdown's measure-first sentence and `/quo-execute`'s Approve rule disagree, in practice, on where a decision for another Task lives. A live_edit breakdown drafted `## Design revision (Analyst)` placeholders into its build Tasks for the measure Task to fill. When one of those build Tasks later had its own Analyst Approve, the ticket ended up holding two revisions under one heading.
+
+### Evidence (live_edit, Epic 6; from `~/.quorum-overseer/sweep-1.md` §3, files in `~/.quorum-scratch`)
+
+- **The draft planted the shape.** `draft-breakdown-f9p-e6-7a24.md:58` (also `:87`, `:185`, `:737`) reads: "the orchestrator of Task 1 writes the decision under `## Design revision (Analyst)` in Task 7's and Task 8's bodies, replacing the placeholders there". That follows live_edit's own Task 5m model (`run-state-quo-breakdown-epic-b.f9p.pre-e6-w8-7a24.md:31`).
+- **Execute's rule says the opposite** (`skills/quo-execute/SKILL.md` §6, Approve): "Write what it decides for another Task into that Task's body text, not as a revision."
+- **The result:** Task 7 (`t2.f9p.pg.i5`) holds two revisions. Its own Approve was recorded "beside Task 1's existing memory revision, which it does not replace" (`gate-e6chain-t7-analyst-r4n6.md:11`). Approves at b.hh6, b.3d5 and b.rwg also wrote decisions for other Tasks as revisions.
+- **Three questions:**
+  - how often: it piled up once, from a cause that appeared in 4 Approves across 2 Epics;
+  - announces itself: half;
+  - recovered unaided: no.
+- **A gap between two agents:** the breakdown's "writes the decision into their bodies" doesn't say what execute requires, body text and not a revision.
+
+### Goal
+
+Breakdown §6's measure-first clause says the decision goes into the build Tasks' body text, not as a revision, in execute's own words, so the two skills can't be read differently. A few words. Check every other carrier of the decision (breakdown's PM prompt, `docs/sdd.md`'s measure-first line, tests) and fix the class in one pass.
+
+### Constraints
+
+- A hand edit on a branch, with one cold review under the exit rule.
+- Expected size: about +5 words.
+- No change to execute.
+
