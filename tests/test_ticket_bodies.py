@@ -193,8 +193,18 @@ def test_issue_file_carries_the_proposal_under_the_relay_headings(issue_store, c
     assert "## Blast radius\n\n- I1: sites `a.rs:1` (pattern `foo`)\n" in text
     assert "None — the approach leaves no test or doc decision to the writers." in text
     assert "Because." in text and "- opt" in text
-    for absent in ("not relayed", "Analyst verdict:", "Deferred refinements", "### Blast radius"):
+    for absent in ("not relayed", "Deferred refinements", "### Blast radius"):
         assert absent not in text
+
+
+def test_text_outside_the_sections_is_kept_opening_first(issue_store, capsys):
+    _, proposal = issue_store
+    opening = "## APPROVED with one amendment\n\nThe amendment overrides R-A.\n\n"
+    proposal.write_text(opening + PROPOSAL, encoding="utf-8")
+    _, out, _ = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    text = open(out, encoding="utf-8", newline="").read()
+    assert text.index(ISSUE["body"]) < text.index(opening) < text.index("## Authoritative design directive")
+    assert text.index("## Design decisions for writers") < text.index("Analyst verdict: recommend-as-stated")
 
 
 def test_missing_required_proposal_section_fails_with_one_line_and_no_file(issue_store, capsys):
@@ -234,8 +244,8 @@ def test_a_repeated_contract_heading_fails_naming_it(issue_store, capsys):
 
 def test_a_tilde_fence_holds_no_heading():
     fenced = "~~~sh\n# a shell comment\n## not a heading\n~~~\n"
-    sections, tail = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
-    assert tail == "" and fenced in sections["### Recommended approach"]
+    sections, head, rest = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
+    assert head == rest == "" and fenced in sections["### Recommended approach"]
     assert mod.contracts_section("## Epic-wide contracts\n" + fenced + "x\n") == "## Epic-wide contracts\n" + fenced + "x\n"
 
 
