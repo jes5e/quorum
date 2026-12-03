@@ -42,18 +42,17 @@ section's text copied whole:
 - `## Blast radius`: its `### Blast radius`;
 - `## Design decisions for writers`: its `### Decisions for writers`.
 
+then, under `## The rest of the proposal, verbatim`, every other line of the
+proposal in its order, so no line is dropped by construction.
+
 A section runs from its exact heading to the next heading of the Analyst's
 output contract, or to the `Analyst verdict:` trailer line; any other `###`
-heading stays in the section it sits in. Text in no relayed section is still
-copied whole, so none is dropped: the proposal's opening before its first
-contract section goes right after the Issue body, and the rest (the verdict
-line, and the tail that the first level-1 or level-2 heading after the
-sections starts, such as an appended amendment) goes at the end. Contract
-sections that are not relayed (Problem, Root cause, Upstream-fetch status,
-Deferred refinements) are left out. The four directive and relay sections are
-required, and a contract heading repeated before the tail fails. Fenced blocks (``` or ~~~) hold no headings. The helper
-reads the proposal file as it stands and cannot tell a delta revision from a
-whole one.
+heading stays in the section it sits in. The first level-1 or level-2 heading
+after the sections starts a tail that is all rest, such as an appended
+amendment. The four directive and relay sections are required, and a contract
+heading repeated before the tail fails. Fenced blocks (``` or ~~~) hold no
+headings. The helper reads the proposal file as it stands and cannot tell a
+delta revision from a whole one.
 
 Each run writes a new file from the sources as they stand, so a file written
 after an Approve carries the revision. The file is never deleted.
@@ -72,6 +71,8 @@ from pathlib import Path
 
 ROLES = ("engineer", "test-writer", "doc-writer")
 CONTRACTS_HEADING = "## Epic-wide contracts"
+
+REST_HEADING = "## The rest of the proposal, verbatim"
 
 # The Analyst's output contract (agents/analyst.md), in order.
 CONTRACT_HEADINGS = (
@@ -186,45 +187,44 @@ def compose(task, subtasks, epic):
 
 
 def proposal_sections(text):
-    """({contract heading: section text from heading line on}, head, rest) of a proposal.
+    """({relayed heading: section text from heading line on}, rest) of a proposal.
 
     A section runs to the next contract heading or the `Analyst verdict:` line;
-    any other `###` heading stays inside it. Text in no section is kept: the
-    head is what precedes the first section, the rest is everything else, in
-    order. The first level-1 or level-2 heading after the sections starts a
-    tail that is all rest. A contract heading repeated before the tail fails.
+    any other `###` heading stays inside it. Every line in no relayed section
+    is rest, in order, so no line is lost. The first level-1 or level-2 heading
+    after a contract heading starts a tail that is all rest. A contract heading
+    repeated before the tail fails.
     """
-    sections, current, fence, in_tail = {}, None, None, False
-    head, rest = [], []
+    relayed = {n for _, names, _ in PROPOSAL_BLOCKS for n in names}
+    sections, seen, current, fence, in_tail = {}, set(), None, None, False
+    rest = []
     for line in text.splitlines(keepends=True):
         was_open, fence = fence, fence_after(line, fence)
         if not (in_tail or was_open or fence):
             heading = line.rstrip()
             if heading in CONTRACT_HEADINGS:
-                if heading in sections:
+                if heading in seen:
                     raise FetchError(f"the proposal repeats its `{heading}` heading")
-                current = heading
-                sections[current] = ""
+                seen.add(heading)
+                current = heading if heading in relayed else None
+                if current:
+                    sections[current] = ""
             elif line.startswith("Analyst verdict:"):
                 current = None
-            elif sections and re.match(r"^#{1,2} ", line):
+            elif seen and re.match(r"^#{1,2} ", line):
                 current, in_tail = None, True
         if current is not None:
             sections[current] += line
         else:
-            (rest if sections else head).append(line)
-    return sections, "".join(head), "".join(rest)
+            rest.append(line)
+    return sections, "".join(rest)
 
 
 def compose_issue(issue, proposal_text):
     parts = [f"# Issue {issue['ticket_id']}: {issue.get('title', '')}\n\n", issue.get("body") or "", "\n"]
     if proposal_text is None:
         return "".join(parts)
-    sections, head, rest = proposal_sections(proposal_text)
-    if head.strip():
-        parts += ["\n", head]
-        if not head.endswith("\n"):
-            parts.append("\n")
+    sections, rest = proposal_sections(proposal_text)
     for relay, names, required in PROPOSAL_BLOCKS:
         found = [sections[n] for n in names if n in sections]
         if required and len(found) < len(names):
@@ -238,7 +238,7 @@ def compose_issue(issue, proposal_text):
         if not parts[-1].endswith("\n"):
             parts.append("\n")
     if rest.strip():
-        parts += ["\n", rest]
+        parts += [f"\n{REST_HEADING}\n\n", rest]
     return "".join(parts)
 
 
