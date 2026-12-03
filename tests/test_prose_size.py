@@ -35,7 +35,7 @@ CAPS = {
     "skills/quo-execute/references/rationale.md": 2613,
     "skills/quo-execute/references/routing.md": 2536,
     "skills/quo-file-issue/SKILL.md": 6991,
-    "skills/quo-fix-issue/SKILL.md": 12052,
+    "skills/quo-fix-issue/SKILL.md": 12055,
     "skills/quo-fix-issue/references/github-close.md": 382,
     "skills/quo-fix-issue/references/url-resolution.md": 521,
     "skills/quo-plan/SKILL.md": 3237,

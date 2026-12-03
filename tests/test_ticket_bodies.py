@@ -249,6 +249,14 @@ def test_an_appended_tail_is_carried_whole_at_the_end(issue_store, capsys):
     assert text.index("## Design decisions for writers") < text.index("## AMENDMENT")
 
 
+def test_a_section_cut_off_by_an_early_tail_is_named_with_the_heading_that_cut_it(issue_store, capsys):
+    tmp, proposal = issue_store
+    proposal.write_text(PROPOSAL.replace("Do R-A", "## Step 1\n\nDo R-A"), encoding="utf-8")
+    code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    assert code == 2 and out == "" and "`## Step 1`" in err and "\n" not in err
+    assert "has no" not in err
+
+
 def test_a_repeated_contract_heading_fails_naming_it(issue_store, capsys):
     tmp, proposal = issue_store
     proposal.write_text(PROPOSAL.replace("### Why\n", "### Blast radius\n\nagain\n\n### Why\n"), encoding="utf-8")
@@ -259,7 +267,7 @@ def test_a_repeated_contract_heading_fails_naming_it(issue_store, capsys):
 
 def test_a_tilde_fence_holds_no_heading():
     fenced = "~~~sh\n# a shell comment\n## not a heading\n~~~\n"
-    sections, rest = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
+    sections, rest, _ = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
     assert rest == "### Why\n\nw\n" and fenced in sections["### Recommended approach"]
     assert mod.contracts_section("## Epic-wide contracts\n" + fenced + "x\n") == "## Epic-wide contracts\n" + fenced + "x\n"
 
