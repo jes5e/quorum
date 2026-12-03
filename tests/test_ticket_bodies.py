@@ -214,16 +214,29 @@ def test_a_non_contract_subheading_stays_in_its_section(issue_store, capsys):
     assert text.index("B.2 text.") < text.index("## Design context")
 
 
-@pytest.mark.parametrize("change,named", [
-    (lambda p: p + "\n## AMENDMENT (premise check)\n\n- I1 replaced\n", "## AMENDMENT (premise check)"),
-    (lambda p: p.replace("### Why\n", "### Blast radius\n\nagain\n\n### Why\n"), "### Blast radius"),
-])
-def test_text_no_section_would_carry_fails_naming_its_heading(issue_store, capsys, change, named):
+def test_an_appended_tail_is_carried_whole_at_the_end(issue_store, capsys):
+    _, proposal = issue_store
+    tail = "## AMENDMENT (premise check)\n\n### Blast radius\n\n- I1 replaced\n"
+    proposal.write_text(PROPOSAL + "\n" + tail, encoding="utf-8")
+    _, out, _ = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    text = open(out, encoding="utf-8", newline="").read()
+    assert text.endswith(tail)
+    assert text.index("## Design decisions for writers") < text.index("## AMENDMENT")
+
+
+def test_a_repeated_contract_heading_fails_naming_it(issue_store, capsys):
     tmp, proposal = issue_store
-    proposal.write_text(change(PROPOSAL), encoding="utf-8")
+    proposal.write_text(PROPOSAL.replace("### Why\n", "### Blast radius\n\nagain\n\n### Why\n"), encoding="utf-8")
     code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
-    assert code == 2 and out == "" and f"`{named}`" in err and "\n" not in err
+    assert code == 2 and out == "" and "`### Blast radius`" in err and "\n" not in err
     assert not (tmp / ".quorum").exists()
+
+
+def test_a_tilde_fence_holds_no_heading():
+    fenced = "~~~sh\n# a shell comment\n## not a heading\n~~~\n"
+    sections, tail = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
+    assert tail == "" and fenced in sections["### Recommended approach"]
+    assert mod.contracts_section("## Epic-wide contracts\n" + fenced + "x\n") == "## Epic-wide contracts\n" + fenced + "x\n"
 
 
 def test_missing_proposal_file_fails_with_one_line(issue_store, capsys):

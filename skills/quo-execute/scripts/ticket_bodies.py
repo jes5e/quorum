@@ -44,9 +44,11 @@ section's text copied whole:
 
 A section runs from its exact heading to the next heading of the Analyst's
 output contract, or to the `Analyst verdict:` trailer line; any other `###`
-heading stays in the section it sits in. A repeated contract heading, or a
-level-1 or level-2 heading after the first contract heading, fails, so no text
-is dropped. The four directive and relay sections are required. The helper
+heading stays in the section it sits in. The first level-1 or level-2 heading
+after the contract sections, such as an appended amendment, starts the tail:
+it and everything after it is copied whole at the end of the file. The four
+directive and relay sections are required, and a contract heading repeated
+before the tail fails. Fenced blocks (``` or ~~~) hold no headings. The helper
 reads the proposal file as it stands and cannot tell a delta revision from a
 whole one.
 
@@ -140,15 +142,24 @@ def dependency_order(subtasks):
     return ordered
 
 
+def fence_after(line, fence):
+    """The open fence marker after `line`: a ``` or ~~~ line opens one, and only the same marker closes it."""
+    stripped = line.lstrip()
+    if fence is None:
+        for marker in ("```", "~~~"):
+            if stripped.startswith(marker):
+                return marker
+        return None
+    return None if stripped.startswith(fence) else fence
+
+
 def contracts_section(body):
     """The `## Epic-wide contracts` section of an Epic body, or None."""
     lines = body.splitlines(keepends=True)
-    in_fence, start = False, None
+    fence, start = None, None
     for n, line in enumerate(lines):
-        if line.lstrip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
+        was_open, fence = fence, fence_after(line, fence)
+        if was_open or fence:
             continue
         if start is None:
             if line.rstrip() == CONTRACTS_HEADING:
@@ -172,19 +183,18 @@ def compose(task, subtasks, epic):
 
 
 def proposal_sections(text):
-    """{contract heading: section text from heading line on} of a proposal.
+    """({contract heading: section text from heading line on}, tail) of a proposal.
 
     A section runs to the next contract heading or the `Analyst verdict:` line;
-    any other `###` heading stays inside it. A repeated contract heading, or a
-    level-1 or level-2 heading after the first contract heading, would leave
-    text no section carries, so it fails rather than drop that text.
+    any other `###` heading stays inside it. The first level-1 or level-2
+    heading after the sections starts the tail, kept whole so no appended text
+    is dropped. A contract heading repeated before the tail fails.
     """
-    sections, current = {}, None
-    in_fence = False
-    for line in text.splitlines(keepends=True):
-        if line.lstrip().startswith("```"):
-            in_fence = not in_fence
-        elif not in_fence:
+    sections, current, fence = {}, None, None
+    lines = text.splitlines(keepends=True)
+    for n, line in enumerate(lines):
+        was_open, fence = fence, fence_after(line, fence)
+        if not (was_open or fence):
             heading = line.rstrip()
             if heading in CONTRACT_HEADINGS:
                 if heading in sections:
@@ -194,17 +204,17 @@ def proposal_sections(text):
             elif line.startswith("Analyst verdict:"):
                 current = None
             elif sections and re.match(r"^#{1,2} ", line):
-                raise FetchError(f"the proposal has a `{heading}` heading after its sections")
+                return sections, "".join(lines[n:])
         if current is not None:
             sections[current] += line
-    return sections
+    return sections, ""
 
 
 def compose_issue(issue, proposal_text):
     parts = [f"# Issue {issue['ticket_id']}: {issue.get('title', '')}\n\n", issue.get("body") or "", "\n"]
     if proposal_text is None:
         return "".join(parts)
-    sections = proposal_sections(proposal_text)
+    sections, tail = proposal_sections(proposal_text)
     for relay, names, required in PROPOSAL_BLOCKS:
         found = [sections[n] for n in names if n in sections]
         if required and len(found) < len(names):
@@ -217,6 +227,8 @@ def compose_issue(issue, proposal_text):
         parts += [f"\n{relay}\n\n", *found]
         if not parts[-1].endswith("\n"):
             parts.append("\n")
+    if tail:
+        parts += ["\n", tail]
     return "".join(parts)
 
 
