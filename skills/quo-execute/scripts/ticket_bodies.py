@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Write the ticket text an implementer works from into one scratch file.
+"""Write the ticket text a dispatched role works from into one scratch file.
 
 `/quo-execute` hands each implementer the Task body, its own role's Subtask
-bodies and the Epic's `## Epic-wide contracts` section. Pasting that text into
-every dispatch prompt costs the orchestrator its own context twice per dispatch
-(once to read it, once to emit it), and on large Tasks that repeat is what
-drives the orchestrator to hand off. This helper copies the text from the
-ticket store straight into a file, so the orchestrator passes only the path and
-the implementer reads the file in full. The text is copied byte for byte, so
-nothing is paraphrased.
+bodies and the Epic's `## Epic-wide contracts` section; `/quo-fix-issue` hands
+every role the Issue body and the approved Analyst proposal. Pasting that text
+into every dispatch prompt costs the orchestrator its own context twice per
+dispatch (once to read it, once to emit it), and on large units that repeat is
+what drives the orchestrator to hand off. This helper copies the text straight
+into a file, so the orchestrator passes only the path and the role reads the
+file in full. The text is copied byte for byte, so nothing is paraphrased.
 
 Within this helper, `fetch` is the only code that queries the ticket store, so
 another ticket system needs only a new `fetch` here.
@@ -16,11 +16,14 @@ another ticket system needs only a new `fetch` here.
 Usage
 -----
     ticket_bodies.py --task <task-id> --role <engineer|test-writer|doc-writer>
+    ticket_bodies.py --issue <issue-id> [--proposal <proposal-file>]
 
-Writes `<tempdir>/.quorum/bodies-<task-id>-<role>-<suffix>.md` (`<tempdir>` is
-Python's `tempfile.gettempdir()`: `/tmp` on most POSIX systems, `%TEMP%` on
-Windows), creating `.quorum` when absent, and prints the file's path. The file
-holds, in order:
+Writes `<tempdir>/.quorum/bodies-<task-id>-<role>-<suffix>.md` or
+`bodies-<issue-id>-<suffix>.md` (`<tempdir>` is Python's
+`tempfile.gettempdir()`: `/tmp` on most POSIX systems, `%TEMP%` on Windows),
+creating `.quorum` when absent, and prints the file's path.
+
+A `--task` file holds, in order:
 
 - the Task's title and body;
 - the body of each of the Task's Subtasks tagged with the role, in dependency
@@ -28,10 +31,26 @@ holds, in order:
 - the parent Epic's `## Epic-wide contracts` section, from its heading to the
   next heading of level 1 or 2, or a line saying the Epic has none.
 
-Each run writes a new file from the ticket store as it stands, so a file
-written after an Approve carries the revision. The file is never deleted.
+An `--issue` file holds the Issue's title and body, then, with `--proposal`,
+the proposal's sections under the headings the role files key on, each
+section's text copied whole:
 
-Failure (exit 2): one line on stderr. A failed ticket read writes no file.
+- `## Authoritative design directive (from the Analyst gate)`: its
+  `### Recommended approach` and `### Policy decisions this change implies`;
+- `## Design context (...)`: its `### Why`, `### Alternatives considered` and
+  `### Options the body did not consider`, those it has;
+- `## Blast radius`: its `### Blast radius`;
+- `## Design decisions for writers`: its `### Decisions for writers`.
+
+A section runs from its exact heading to the next heading of level 1 to 3, or
+to the `Analyst verdict:` trailer line. The four directive and relay sections
+are required. The helper reads the proposal file as it stands and cannot tell
+a delta revision from a whole one.
+
+Each run writes a new file from the sources as they stand, so a file written
+after an Approve carries the revision. The file is never deleted.
+
+Failure (exit 2): one line on stderr. A failed read writes no file.
 """
 
 import argparse
@@ -45,6 +64,16 @@ from pathlib import Path
 
 ROLES = ("engineer", "test-writer", "doc-writer")
 CONTRACTS_HEADING = "## Epic-wide contracts"
+
+# (relay heading, proposal sections in order, required)
+PROPOSAL_BLOCKS = (
+    ("## Authoritative design directive (from the Analyst gate)",
+     ("### Recommended approach", "### Policy decisions this change implies"), True),
+    ("## Design context (Analyst's Why / Alternatives considered / Options the body did not consider)",
+     ("### Why", "### Alternatives considered", "### Options the body did not consider"), False),
+    ("## Blast radius", ("### Blast radius",), True),
+    ("## Design decisions for writers", ("### Decisions for writers",), True),
+)
 
 
 class FetchError(Exception):
@@ -131,10 +160,48 @@ def compose(task, subtasks, epic):
     return "".join(parts)
 
 
-def write(task_id, role, text):
+def proposal_sections(text):
+    """{exact `### ` heading: section text from heading line on} of a proposal."""
+    sections, current = {}, None
+    in_fence = False
+    for line in text.splitlines(keepends=True):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        elif not in_fence and (re.match(r"^#{1,3} ", line) or line.startswith("Analyst verdict:")):
+            current = line.rstrip() if line.startswith("### ") else None
+            if current is not None and current not in sections:
+                sections[current] = ""
+            elif current is not None:
+                current = None  # a repeated heading: keep the first
+        if current is not None:
+            sections[current] += line
+    return sections
+
+
+def compose_issue(issue, proposal_text):
+    parts = [f"# Issue {issue['ticket_id']}: {issue.get('title', '')}\n\n", issue.get("body") or "", "\n"]
+    if proposal_text is None:
+        return "".join(parts)
+    sections = proposal_sections(proposal_text)
+    for relay, names, required in PROPOSAL_BLOCKS:
+        found = [sections[n] for n in names if n in sections]
+        if required and len(found) < len(names):
+            missing = [n for n in names if n not in sections]
+            raise FetchError("the proposal has no " + ", ".join(f"`{n}`" for n in missing) + " section")
+        if not found:
+            continue
+        if len(names) == 1:  # the relay heading replaces the section's own
+            found = [found[0].split("\n", 1)[1].lstrip("\n") if "\n" in found[0] else ""]
+        parts += [f"\n{relay}\n\n", *found]
+        if not parts[-1].endswith("\n"):
+            parts.append("\n")
+    return "".join(parts)
+
+
+def write(stem, text):
     directory = Path(tempfile.gettempdir()) / ".quorum"
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"bodies-{task_id}-{role}-{secrets.token_hex(3)}.md"
+    path = directory / f"bodies-{stem}-{secrets.token_hex(3)}.md"
     with open(path, "w", encoding="utf-8", newline="") as fh:
         fh.write(text)
     return path
@@ -143,14 +210,43 @@ def write(task_id, role, text):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Write a Task's body, one role's Subtask bodies and the Epic's "
-        "`## Epic-wide contracts` into a scratch file; print its path."
+        "`## Epic-wide contracts`, or an Issue's body and its approved proposal's "
+        "relay blocks, into a scratch file; print its path."
     )
-    parser.add_argument("--task", required=True, help="the Task's ticket id")
-    parser.add_argument("--role", required=True, choices=ROLES, help="the implementer role")
+    unit = parser.add_mutually_exclusive_group(required=True)
+    unit.add_argument("--task", help="the Task's ticket id (with --role)")
+    unit.add_argument("--issue", help="the Issue's ticket id")
+    parser.add_argument("--role", choices=ROLES, help="the implementer role (with --task)")
+    parser.add_argument("--proposal", help="the approved proposal file (with --issue)")
     try:
         args = parser.parse_args(argv)
+        if args.task and (not args.role or args.proposal):
+            parser.error("--task takes --role and no --proposal")
+        if args.issue and args.role:
+            parser.error("--issue takes no --role")
     except SystemExit as exc:
         return exc.code if isinstance(exc.code, int) else 2
+
+    if args.issue:
+        try:
+            issue = fetch([args.issue])[args.issue]
+            proposal = None
+            if args.proposal:
+                try:
+                    proposal = Path(args.proposal).read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError) as exc:
+                    raise FetchError(f"could not read the proposal file: {exc}")
+            text = compose_issue(issue, proposal)
+        except FetchError as exc:
+            print(" ".join(str(exc).split()), file=sys.stderr)
+            return 2
+        try:
+            path = write(args.issue, text)
+        except OSError as exc:
+            print(" ".join(f"could not write the bodies file: {exc}".split()), file=sys.stderr)
+            return 2
+        print(path)
+        return 0
 
     try:
         task = fetch([args.task])[args.task]
@@ -166,7 +262,7 @@ def main(argv=None):
         return 2
 
     try:
-        path = write(args.task, args.role, compose(task, dependency_order(tagged), epic))
+        path = write(f"{args.task}-{args.role}", compose(task, dependency_order(tagged), epic))
     except OSError as exc:
         print(" ".join(f"could not write the bodies file: {exc}".split()), file=sys.stderr)
         return 2

@@ -137,6 +137,85 @@ def test_unknown_role_is_refused(store, capsys):
     assert code == 2
 
 
+def test_task_mode_requires_role_and_takes_no_proposal(store, capsys):
+    assert _run(capsys, "--task", "t2.a")[0] == 2
+    assert _run(capsys, "--task", "t2.a", "--role", "engineer", "--proposal", "p.md")[0] == 2
+    assert _run(capsys, "--issue", "b.i", "--role", "engineer")[0] == 2
+
+
+# --- --issue mode ----------------------------------------------------------------
+
+ISSUE = {"ticket_id": "b.i", "title": "An Issue", "body": "## Description\n\nIssue body — `Ident_2`.\n"}
+
+PROPOSAL = (
+    "## Design Proposal for b.i\n\n"
+    "### Problem\n\nnot relayed\n\n"
+    "### Recommended approach\n\nDo R-A — `keep_this_ident`.\n"
+    "```text\n### not a heading inside a fence\n```\n\n"
+    "### Decisions for writers\n\nNone — the approach leaves no test or doc decision to the writers.\n\n"
+    "### Blast radius\n\n- I1: sites `a.rs:1` (pattern `foo`)\n\n"
+    "### Policy decisions this change implies\n\nNone — the recommendation leaves no policy question open.\n\n"
+    "### Why\n\nBecause.\n\n"
+    "### Alternatives considered\n\n- alt\n\n"
+    "### Options the body did not consider\n\n- opt\n\n"
+    "Analyst verdict: recommend-as-stated\n\n"
+    "### Deferred refinements\nNone\n"
+)
+
+
+@pytest.fixture
+def issue_store(monkeypatch, tmp_path):
+    monkeypatch.setattr(mod.subprocess, "run", _serve({"b.i": ISSUE}))
+    monkeypatch.setattr(mod.tempfile, "gettempdir", lambda: str(tmp_path))
+    proposal = tmp_path / "proposal-b.i-x.md"
+    proposal.write_text(PROPOSAL, encoding="utf-8")
+    return tmp_path, proposal
+
+
+def test_issue_file_without_proposal_holds_the_body_only(issue_store, capsys):
+    tmp, _ = issue_store
+    code, out, _ = _run(capsys, "--issue", "b.i")
+    assert code == 0 and os.path.basename(out).startswith("bodies-b.i-")
+    text = open(out, encoding="utf-8", newline="").read()
+    assert ISSUE["body"] in text and "## Blast radius" not in text
+
+
+def test_issue_file_carries_the_proposal_under_the_relay_headings(issue_store, capsys):
+    _, proposal = issue_store
+    _, out, _ = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    text = open(out, encoding="utf-8", newline="").read()
+    order = [ISSUE["body"], "## Authoritative design directive (from the Analyst gate)",
+             "## Design context (Analyst's Why / Alternatives considered / Options the body did not consider)",
+             "## Blast radius", "## Design decisions for writers"]
+    assert [text.index(s) for s in order] == sorted(text.index(s) for s in order)
+    assert "Do R-A — `keep_this_ident`.\n```text\n### not a heading inside a fence\n```\n" in text
+    assert "### Policy decisions this change implies\n\nNone — the recommendation leaves no policy question open." in text
+    assert "## Blast radius\n\n- I1: sites `a.rs:1` (pattern `foo`)\n" in text
+    assert "None — the approach leaves no test or doc decision to the writers." in text
+    assert "Because." in text and "- opt" in text
+    for absent in ("not relayed", "Analyst verdict:", "Deferred refinements", "### Blast radius"):
+        assert absent not in text
+
+
+def test_missing_required_proposal_section_fails_with_one_line_and_no_file(issue_store, capsys):
+    tmp, proposal = issue_store
+    proposal.write_text(PROPOSAL.replace("### Blast radius", "### Blast radius (amended entries)"), encoding="utf-8")
+    code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    assert code == 2 and out == "" and "`### Blast radius`" in err and "\n" not in err
+    assert not (tmp / ".quorum").exists()
+
+
+def test_missing_proposal_file_fails_with_one_line(issue_store, capsys):
+    tmp, _ = issue_store
+    code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(tmp / "gone.md"))
+    assert code == 2 and out == "" and err.startswith("could not read the proposal file") and "\n" not in err
+
+
+def test_missing_issue_fails_with_one_line(issue_store, capsys):
+    code, out, err = _run(capsys, "--issue", "b.nope")
+    assert code == 2 and out == "" and "b.nope" in err
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="fake executable is a POSIX script")
 def test_cli_end_to_end_with_fake_store(tmp_path):
     bindir = tmp_path / "bin"
