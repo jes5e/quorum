@@ -410,7 +410,7 @@ Subagent effort **overrides** the session effort rather than capping it, so the 
 
 ### Feature: Phase skills silently drop "defer to next session" items at session handoff
 
-**Superseded in part for `/quo-breakdown-epic` (b.pcc).** Its ledger is its run-state manifest's `## Obligations`, fed from the PM's Final report as the review returns. The gate fires once when the run ends; Step 0's retroactive sweep is gone; Encode targets tickets only. The third choice is labelled `Encode in existing ticket` in all four skills. Since b.21d, tickets-only holds in all four skills: the project PRD/SDD is no destination. The two execution skills' Encode also accepts an open Issue, which the Analyst and the PM name as destinations.
+**Superseded in part for `/quo-breakdown-epic` (b.pcc).** Its ledger is its run-state manifest's `## Obligations`, fed from the PM's Final report as the review returns. The gate fires once when the run ends; Step 0's retroactive sweep is gone; Encode targets tickets only. The third choice is labelled `Encode in existing ticket` in all four skills. Since b.21d, tickets-only holds in all four skills: the project PRD/SDD is no destination. Every Encode but `/quo-plan`'s accepts an open Issue, which the Analyst and the PM name as destinations.
 
 **Superseded in part for `/quo-plan` (b.7ib).** `/quo-plan`'s ledger is its run-state manifest's `## Obligations`, not TaskList `defer-*` tasks. The retroactive reconciliation of report buckets is gone: a finding approved over is a won't-fix, and one the user wants done later becomes an obligation at the gate. Encode targets this run's Plans- and Specs-hive tickets.
 

@@ -53,7 +53,7 @@ CAPS = {
     "skills/quo-write-sdd/SKILL.md": 1133,
     "agents/analyst.md": 5063,
     "agents/code-reviewer.md": 1009,
-    "agents/doc-reviewer.md": 583,
+    "agents/doc-reviewer.md": 582,
     "agents/doc-writer.md": 1714,
     "agents/engineer.md": 2828,
     "agents/pm.md": 5442,
