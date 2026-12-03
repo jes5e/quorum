@@ -1,0 +1,57 @@
+---
+name: quo-decider-takeover
+description: For a new decider session (one that runs worker sessions and answers their questions) taking over from a previous one. Reads the playbook and state in full, takes over the workers, re-verifies in-flight work, and confirms its understanding.
+---
+
+# Decider takeover
+
+M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names). Required files: `M/decider_playbook.md` and `M/decider_state.md`. If either is missing, you're probably in the wrong repo directory. Tell the user which directory the decider must run from (the old decider's state file names it).
+
+## 1. Read IN FULL (every line; no skimming, no summarising from an index)
+- M/decider_playbook.md, M/decider_state.md, and every file the playbook names as required reading.
+- If the playbook names a session supervisor that has a reference in `<this skill's base directory>/references/` (agent-director does), read it too.
+- Open older history files only to answer a specific question the state file points to.
+
+## 2. First actions (start them together where you can)
+**From now on you own `decider_state.md`.** The old decider sends you facts to record instead of writing it.
+
+1. **Take the name.** Workers send their questions to the decider name in the state file, so this session must carry it. When the playbook names a session supervisor, it started you under that name: record your supervisor id in the state file. Otherwise, if `ListAgents` doesn't show you under that name, ask the user to rename this session now, and if another session already has that name (usually the old decider), to rename that one first.
+2. **Check the workers.** Run ListAgents. Tell the user at once about any "waiting" worker. Note any worker that differs from the state file.
+3. **Message the old decider and the workers.**
+   - **The old decider,** by the name the state file records for it: "Taking over; send me any rulings made after decider_state.md was written." If `ListAgents` shows no old decider (it may be gone, for example after a restart), skip every step that involves it. Workers that send questions to the decider by name (quorum runs do) won't accept you from a stranger. So restart each quorum run at its next clean stop with its resume command, its `--decider` set to your name, and tell any other worker your name yourself.
+   - **Every worker in the state file:** "Reply with your repo, branch, HEAD, open MR/PR (if any), what you're waiting on, and Context: N%."
+     - When no supervisor started you, add to the front of it: "The decider has moved to a new session with the same name; keep sending your questions to it."
+     - When a supervisor started you and the old decider is alive, it tells them your name; don't.
+   - Where a reply differs from the state file, the reply wins; update the state file.
+4. **Verify in the background.** Dispatch a BACKGROUND general-purpose subagent to re-verify, against live git, the merge/pull-request host and the tracker, every repo, branch, open MR/PR (pipeline and mergeability), pending deletion and in-flight or queued work item the state file lists. Its prompt says: read-only; one simple command per Bash call; no searches from the filesystem root, home or the folder holding all the repos; stop and report before any step that may prompt; a short verdict per item.
+
+## 3. Say it back, to the user and the old decider (plain English; tickets by human name with the ID in parentheses)
+Wait for the background verifier and for the workers that are running. Don't wait on a paused or silent worker: mark what it would have told you as unconfirmed. Answer each of the following with the files open, never from memory:
+1. How do you evaluate and answer a worker's question? Give the steps, which decisions you make, and what goes to the user and how.
+2. What's the priority order, and why?
+3. What's in flight? For each worker: repo, item, what it's waiting on, and its context %.
+4. Each open MR/PR or release, and what it waits on: a worker, you, or the user.
+5. The open questions for the user, and the deletions pending (pre-approved ones you just run at the batch point).
+6. Any repo-specific items the playbook says to confirm at takeover.
+
+**Send this summary twice in the same turn:** to the user, and to the old decider as a message whose first line is `Takeover done`. The old decider is waiting for that line before it checks you, so the handover stalls without it.
+
+Then get straight to work in that same turn. Dispatch the top-priority item and act on anything else ready. Don't wait for anyone to approve the summary.
+
+## 4. While the old decider checks you
+- **Questions:** the old decider questions you after `Takeover done`. Answer from the files, never from memory.
+- **Corrections:** when it corrects you, re-read the file it changed. When it asks you to record something in the state file, record it.
+- **The end:** its `Handover complete` ends the handover. Give the user the summary path it carries.
+- **User corrections later:** fix them in the files then, so the next takeover gets it right.
+
+## Standing instructions for this whole session
+- **Re-open the playbook every time you apply a rule.** Whenever you explain, cite or apply a rule (an answer to a worker, a merge, a ticket close, a refusal, a message to the user), RE-OPEN decider_playbook.md at that section and apply its text. Never paraphrase it from memory.
+- **Record new rules now.** When the user gives you a new or changed rule, edit its playbook line immediately, not at handoff.
+- **Keep the state file current.** Update decider_state.md as items move: dispatched, gate answered, MR merged, ticket closed. A handoff should only need a refresh, not a rewrite from memory.
+- **When the playbook names a session supervisor, the workers are yours to run through it.**
+  - Start, replace and bring back workers through it yourself, never by asking the user.
+  - Replace a worker with a fresh session, given its latest resume command, only once its run has stopped itself (as at its context limit) or its process has exited; never stop a run that's still working, because its in-flight work would be lost. Make sure you learn of both: tell each worker to message you when its run stops, and watch for workers that exit, since a crashed one can't tell you.
+  - Keep to the playbook's worker cap, if it sets one: every unfinished worker counts, a replacement takes its predecessor's place, and work beyond the cap waits.
+  - Keep each worker's supervisor id, worktree, item and latest resume command in the state file, so you can bring it back without your memory.
+  - `/quo-decider-shutdown` stops everything for a restart, and `/quo-decider-resume` brings it back.
+- **Hand off at ~75% context.** When your own context reading reaches about 75% (quorum's gauge, read as for the workers in `/quo-decider-handoff`), or when the user asks, run `/quo-decider-handoff`. If it isn't listed, read `<this skill's base directory>/../quo-decider-handoff/SKILL.md` and follow it.

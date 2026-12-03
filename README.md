@@ -172,6 +172,10 @@ You don't need to call these during normal use, but they appear in `/help`.
 | `/quo-test-writer-review` | `/quo-execute`, `/quo-fix-issue` | Reviews the Test Writer's tests and returns findings. |
 | `/quo-doc-writer-review` | `/quo-execute`, `/quo-fix-issue` | Checks that the docs a change touched are true, that each fact sits in the right doc, and that customer text is written for its reader, and returns findings. |
 
+### Skills for a decider session
+
+`/quo-decider-handoff`, `/quo-decider-takeover`, `/quo-decider-shutdown`, and `/quo-decider-resume` keep a long-running [decider session](#keeping-a-decider-across-sessions) going across sessions and restarts.
+
 ## Fixing issues straight from a URL
 
 `/quo-file-issue` and `/quo-fix-issue` both accept a bug-tracker URL as an argument. quorum files a short ticket that points at the original, and the agents fetch the full report when they pick it up, so there's no copying the report into a ticket.
@@ -196,10 +200,23 @@ If you keep a second Claude Code session that advises you on a run's questions, 
 - **What still comes to you:** the questions a run asks at launch. These are the session-effort check, which plan or Issue to work on, the branch choice, `/quo-plan`'s offer to resume, and filing the URLs given to `/quo-fix-issue`. Every later question goes to the decider, including plain-text questions and the questions `/quo-file-issue` asks when the run files an Issue. The decider decides when it needs you.
 - **What the decider receives:** an introduction at launch, sent again when a run resumes in a fresh session or a new decider takes over, explaining the run, how to reply, and how to hand off. Then, for each question, a short `quorum gate:` message naming a gate file in the scratch directory. That file holds the question, its choices, and everything you would have seen, with files given by path. The decider replies with a choice or free text, naming the gate file.
 - **You stay in charge:** every message shows in both sessions, and you can answer in the run at any time; the first answer wins. If a message can't be sent, or the decider has gone, the run asks you instead. A decider that stays open but never replies leaves the run waiting for you.
-- **Handing off to a fresh decider:** when the decider session fills up, it can tell each run it serves the name of a new session. The run switches to it and sends it any question still waiting. No session renaming is needed.
+- **Handing off to a fresh decider:** when the decider session fills up, it can tell each run it serves the name of a new session. The run switches to it and sends it any question still waiting. No session renaming is needed. The [decider skills](#keeping-a-decider-across-sessions) run that handoff.
 - **The record:** each gate file ends with the answer and who gave it.
 
 Both sessions must be able to message each other: on the same machine (or in the same container), and either both or neither bypassing permission prompts, since a session that bypasses them holds messages from one that does not.
+
+### Keeping a decider across sessions
+
+A decider that runs for days outlives any one session. Four skills carry it over:
+
+| Skill | When | What it does |
+|---|---|---|
+| `/quo-decider-handoff` | the decider's context is about 75% full, or you ask | Refreshes the decider's files, has a fresh agent prove they are enough, starts or has you start the successor, checks it, and tells the workers. |
+| `/quo-decider-takeover` | first thing in the successor | Reads the files, takes over the workers, and reports back to you and the old decider. |
+| `/quo-decider-shutdown` | before you stop everything for a restart | Brings every worker to a clean stop and records how to resume each. |
+| `/quo-decider-resume` | first thing after the restart | Brings the workers back. |
+
+The decider keeps two files in its session's memory folder (Claude Code's auto-memory directory for the repo): `decider_playbook.md`, the stable rules you give it, and `decider_state.md`, the live state it keeps current. Write the playbook before the first takeover: how the decider answers questions, what it brings to you, the files it must read, and any questions a handover check should ask. If the playbook names a session supervisor, a tool that starts and ends Claude sessions, the decider starts, replaces and ends sessions itself, including its own successor; without one, the handoff asks you to rename the old session and open the new one. The skills carry a short guide for one supervisor, [agent-director](https://github.com/gabemahoney/agent-director).
 
 ## Recommended session settings
 
@@ -287,7 +304,7 @@ A few skills ship Python helpers in a `scripts/` directory beside their `SKILL.m
 
 ## Scope
 
-The 14 skills here are a portable core: they work on any project, language, and platform with only Claude Code, git, Python, and bees. Stack-specific helpers (changelog tooling, license attribution) and infrastructure-specific ones (pastebins, cloud storage) are out of scope, and belong in companion repos.
+The 18 skills here are a portable core: they work on any project, language, and platform with only Claude Code, git, Python, and bees. Stack-specific helpers (changelog tooling, license attribution) and infrastructure-specific ones (pastebins, cloud storage) are out of scope, and belong in companion repos.
 
 ## Contributing
 

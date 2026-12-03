@@ -60,6 +60,14 @@ REF_DELEGATED_GATES = "skills/quo-execute/references/delegated-gates.md"
 REF_URL_RESOLUTION = "skills/quo-fix-issue/references/url-resolution.md"
 REF_GITHUB_CLOSE = "skills/quo-fix-issue/references/github-close.md"
 
+# The decider-session skills, keyed by skill name. Their names are read outside
+# quorum (a supervisor's launcher sends takeover and resume by name).
+DECIDER_SKILLS = {
+    name: f"skills/{name}/SKILL.md"
+    for name in ("quo-decider-handoff", "quo-decider-takeover", "quo-decider-shutdown", "quo-decider-resume")
+}
+REF_AGENT_DIRECTOR = "skills/quo-decider-takeover/references/agent-director.md"
+
 AGENTS_DIR = REPO_ROOT / "agents"
 
 AGENT_ANALYST = "agents/analyst.md"
