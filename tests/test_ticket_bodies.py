@@ -205,6 +205,27 @@ def test_missing_required_proposal_section_fails_with_one_line_and_no_file(issue
     assert not (tmp / ".quorum").exists()
 
 
+def test_a_non_contract_subheading_stays_in_its_section(issue_store, capsys):
+    _, proposal = issue_store
+    proposal.write_text(PROPOSAL.replace("Do R-A", "### B.2 — second stage\n\nB.2 text.\n\nDo R-A"), encoding="utf-8")
+    _, out, _ = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    text = open(out, encoding="utf-8").read()
+    assert "### B.2 — second stage\n\nB.2 text." in text
+    assert text.index("B.2 text.") < text.index("## Design context")
+
+
+@pytest.mark.parametrize("change,named", [
+    (lambda p: p + "\n## AMENDMENT (premise check)\n\n- I1 replaced\n", "## AMENDMENT (premise check)"),
+    (lambda p: p.replace("### Why\n", "### Blast radius\n\nagain\n\n### Why\n"), "### Blast radius"),
+])
+def test_text_no_section_would_carry_fails_naming_its_heading(issue_store, capsys, change, named):
+    tmp, proposal = issue_store
+    proposal.write_text(change(PROPOSAL), encoding="utf-8")
+    code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    assert code == 2 and out == "" and f"`{named}`" in err and "\n" not in err
+    assert not (tmp / ".quorum").exists()
+
+
 def test_missing_proposal_file_fails_with_one_line(issue_store, capsys):
     tmp, _ = issue_store
     code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(tmp / "gone.md"))

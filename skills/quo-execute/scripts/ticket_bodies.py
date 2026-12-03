@@ -42,10 +42,13 @@ section's text copied whole:
 - `## Blast radius`: its `### Blast radius`;
 - `## Design decisions for writers`: its `### Decisions for writers`.
 
-A section runs from its exact heading to the next heading of level 1 to 3, or
-to the `Analyst verdict:` trailer line. The four directive and relay sections
-are required. The helper reads the proposal file as it stands and cannot tell
-a delta revision from a whole one.
+A section runs from its exact heading to the next heading of the Analyst's
+output contract, or to the `Analyst verdict:` trailer line; any other `###`
+heading stays in the section it sits in. A repeated contract heading, or a
+level-1 or level-2 heading after the first contract heading, fails, so no text
+is dropped. The four directive and relay sections are required. The helper
+reads the proposal file as it stands and cannot tell a delta revision from a
+whole one.
 
 Each run writes a new file from the sources as they stand, so a file written
 after an Approve carries the revision. The file is never deleted.
@@ -64,6 +67,14 @@ from pathlib import Path
 
 ROLES = ("engineer", "test-writer", "doc-writer")
 CONTRACTS_HEADING = "## Epic-wide contracts"
+
+# The Analyst's output contract (agents/analyst.md), in order.
+CONTRACT_HEADINGS = (
+    "### Problem", "### Root cause", "### Recommended approach", "### Decisions for writers",
+    "### Blast radius", "### Policy decisions this change implies", "### Why",
+    "### Alternatives considered", "### Options the body did not consider",
+    "### Upstream-fetch status", "### Deferred refinements",
+)
 
 # (relay heading, proposal sections in order, required)
 PROPOSAL_BLOCKS = (
@@ -161,18 +172,29 @@ def compose(task, subtasks, epic):
 
 
 def proposal_sections(text):
-    """{exact `### ` heading: section text from heading line on} of a proposal."""
+    """{contract heading: section text from heading line on} of a proposal.
+
+    A section runs to the next contract heading or the `Analyst verdict:` line;
+    any other `###` heading stays inside it. A repeated contract heading, or a
+    level-1 or level-2 heading after the first contract heading, would leave
+    text no section carries, so it fails rather than drop that text.
+    """
     sections, current = {}, None
     in_fence = False
     for line in text.splitlines(keepends=True):
         if line.lstrip().startswith("```"):
             in_fence = not in_fence
-        elif not in_fence and (re.match(r"^#{1,3} ", line) or line.startswith("Analyst verdict:")):
-            current = line.rstrip() if line.startswith("### ") else None
-            if current is not None and current not in sections:
+        elif not in_fence:
+            heading = line.rstrip()
+            if heading in CONTRACT_HEADINGS:
+                if heading in sections:
+                    raise FetchError(f"the proposal repeats its `{heading}` heading")
+                current = heading
                 sections[current] = ""
-            elif current is not None:
-                current = None  # a repeated heading: keep the first
+            elif line.startswith("Analyst verdict:"):
+                current = None
+            elif sections and re.match(r"^#{1,2} ", line):
+                raise FetchError(f"the proposal has a `{heading}` heading after its sections")
         if current is not None:
             sections[current] += line
     return sections

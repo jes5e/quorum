@@ -35,7 +35,7 @@ CAPS = {
     "skills/quo-execute/references/rationale.md": 2613,
     "skills/quo-execute/references/routing.md": 2536,
     "skills/quo-file-issue/SKILL.md": 6991,
-    "skills/quo-fix-issue/SKILL.md": 12028,
+    "skills/quo-fix-issue/SKILL.md": 12018,
     "skills/quo-fix-issue/references/github-close.md": 382,
     "skills/quo-fix-issue/references/url-resolution.md": 521,
     "skills/quo-plan/SKILL.md": 3237,
@@ -51,7 +51,7 @@ CAPS = {
     "agents/doc-reviewer.md": 560,
     "agents/doc-writer.md": 1714,
     "agents/engineer.md": 2828,
-    "agents/pm.md": 5472,
+    "agents/pm.md": 5453,
     "agents/test-reviewer.md": 576,
     "agents/test-writer.md": 2848,
 }

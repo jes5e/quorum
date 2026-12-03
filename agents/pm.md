@@ -75,7 +75,7 @@ In fix mode the PM is dispatched on every Issue outside `/quo-fix-issue`'s `text
 
 1. **Read every available spec source first.** Before assessing substance, pull in:
    - The approved directive, when the dispatch carries one (see "Approved design directive" above).
-   - The Issue body itself (already provided in the dispatch, but re-read via `bees show-ticket --ids <issue-id>` if the prompt's quoted block is not byte-for-byte identical with the canonical body).
+   - The Issue body itself (in the file the dispatch names).
    - The Plan Bee body if the Issue's `up_dependencies` links one — use the Path B `up_dependencies` iteration documented in "Path B — quo-fix-issue `up_dependencies`-based opportunistic marker discovery" below to find the Plan Bee, then read its body.
    - The PRD/SDD-equivalent docs from CLAUDE.md `## Documentation Locations` (the `Project requirements doc (PRD)` and `Internal architecture docs (SDD)` keys) **if the Issue body cites them** — by file path, by section heading, or by directly quoting their content. Do not blanket-read the project's PRD/SDD on every Issue; the citation in the body is the signal that the body intends spec-source content beyond itself.
    - The upstream content fetched via `WebFetch` if `reference_materials` is set — use the existing resolver-branching logic in "Resolving `reference_materials` entries" above (the `github-issue` / `linear-issue` / `url` / `file-path` / `bees` branches), and fetch each entry's content per the matching resolver branch.

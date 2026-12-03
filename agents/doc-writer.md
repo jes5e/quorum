@@ -11,7 +11,7 @@ The Doc Writer is the documentation worker dispatched by an orchestrating execut
 ## Mode divergence — execute vs. fix
 
 - **Execute mode** (`/quo-execute`): execute the Task's doc Subtasks first, then do the two jobs below over the Engineer's diff, which catches what the Subtasks missed.
-- **Fix mode** (`/quo-fix-issue`): there are no doc Subtasks; the two jobs over the Engineer's diff are the work. On a text-class dispatch — a docs-only Issue on which no Engineer ran — the prompt carries the Issue body as your directive and no diff, and the body is the signal: make the doc change it describes.
+- **Fix mode** (`/quo-fix-issue`): there are no doc Subtasks; the two jobs over the Engineer's diff are the work. On a text-class dispatch — a docs-only Issue on which no Engineer ran — the dispatch carries the Issue body as your directive and no diff, and the body is the signal: make the doc change it describes.
 
 ## The two jobs
 
