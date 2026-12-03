@@ -60,7 +60,7 @@ Four steps, in order. The handover isn't finished until step 4 is done, so don't
 1. **Start the successor.**
    - **With a supervisor:** start it yourself through the supervisor, then confirm it appears in `ListAgents`.
      - It is a Claude session in the repo directory the state file names, and its first prompt is `/quo-decider-takeover`.
-     - It runs under a new fixed messaging name, distinct from yours, from the playbook's naming rule (say, yours with its number one higher), so workers can tell you apart and the name survives a resume. Write that name in the state file before starting it.
+     - It runs under a new fixed messaging name, distinct from yours, from the playbook's naming rule (say, yours with its number one higher), so workers can tell you apart and the name survives a resume. Write that name in the state file as the decider name before starting it.
    - **Without one:** first answer every question already in your inbox, since after the rename your answers come from the wrong name. Then tell the user, in plain English, up to three lines on what's in flight, then these steps, in this order:
      1. rename THIS session to the name the state file records for it;
      2. open a NEW Claude session in the repo directory the state file names;
@@ -71,7 +71,7 @@ Four steps, in order. The handover isn't finished until step 4 is done, so don't
    - With a supervisor, answer every worker question yourself until step 3, and send each answer to the successor to record.
    - When it asks for rulings made after the state file was written, send them.
 3. **When it sends you "Takeover done",** its message carries its summary.
-   - **With a supervisor,** first tell every worker, by message: "The decider is now `<successor's messaging name>`; send your questions there." From here on, the successor answers the workers; a quorum run sends it a `quorum decider:` introduction.
+   - **With a supervisor,** first tell every worker, by message: "The decider is now `<successor's messaging name>`; send your questions there." From here on, the successor answers the workers.
    - Then check it. Open with this question, verbatim: "Now that you've taken over, have you read everything you need to in order to be the new decider? Do you know when to do things in the foreground and when to use subagents or worker sessions? Do you know what criteria to apply when answering a question from another session?" Grade the answer against the playbook.
    - A good answer only opens the check. Then question it yourself, with scenarios from the live work so it has to apply the rules rather than recite them, until it understands its job, the plan, the priorities, and how to be a good decider.
    - A wrong answer is a gap in the files. Fix the playbook yourself; for the state file, tell the successor what to record. Then ask again. Move on when it answers correctly.
@@ -79,5 +79,5 @@ Four steps, in order. The handover isn't finished until step 4 is done, so don't
    - **With a supervisor:**
      1. Write a short summary for the user to `/tmp/.quorum/decider-handoff-<successor's name>-<short-suffix>.md` on POSIX or `%TEMP%\.quorum\` on Windows, creating the folder if absent: what's in flight, and what the successor got wrong and how you fixed the files.
      2. Send the successor "Handover complete", with the summary's path on the next line, and tell the user here the successor's name and the summary's path.
-     3. End your own session through the supervisor. If that's blocked, don't retry: tell the user to close this session. If the supervisor doesn't run you (the first switch to one), tell the user to close this session.
+     3. End your own session through the supervisor. If that's blocked, or the supervisor doesn't run you (the first switch to one), don't retry: tell the user to close this session.
    - **Without one:** send the successor "Handover complete", then tell the user this session can be closed.

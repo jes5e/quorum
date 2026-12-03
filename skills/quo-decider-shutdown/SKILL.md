@@ -7,7 +7,7 @@ description: For a decider session about to be stopped for a restart. Brings eve
 
 The user is about to stop everything: this session, the workers, and possibly the machine they run on. Your job is to make sure nothing is lost. When they come back, `/quo-decider-resume` must be able to pick up every worker from your files alone.
 
-M = this session's memory folder, as `/quo-decider-takeover` defines it. The files are `M/decider_playbook.md` and `M/decider_state.md`.
+M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names). The files are `M/decider_playbook.md` and `M/decider_state.md`.
 
 1. **Bring each worker to a clean stop.** Tell each worker to stop at the next point it can resume from without loss:
    - **A quorum run:** its next unit boundary (a finished Task or Issue), after deferral hygiene.

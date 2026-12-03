@@ -15,7 +15,7 @@ M = this session's memory folder (in Claude Code, the auto-memory directory the 
 ## 2. First actions (start them together where you can)
 **From now on you own `decider_state.md`.** The old decider sends you facts to record instead of writing it.
 
-1. **Take the name.** Workers send their questions to the decider name in the state file, so this session must carry it. If `ListAgents` doesn't show you under it, ask the user to rename this session now, and first any other session holding that name (usually the old decider). When a supervisor started you, record your supervisor id in the state file.
+1. **Take the name.** Workers send their questions, or will once told, to the decider name in the state file, so this session must carry it. If `ListAgents` doesn't show you under it, ask the user to rename this session now, and first any other session holding that name (usually the old decider). When a supervisor started you, record your supervisor id in the state file.
 2. **Check the workers.** Run ListAgents. Tell the user at once about any "waiting" worker. Note any worker that differs from the state file.
 3. **Message the old decider and the workers.**
    - **The old decider,** by the name the state file records for it: "Taking over; send me any rulings made after decider_state.md was written." If `ListAgents` shows no old decider (it may be gone, for example after a restart), skip every step that involves it. Workers that send questions to the decider by name (quorum runs do) won't accept you from a stranger. So restart each quorum run at its next clean stop with its resume command, its `--decider` set to your name, and tell any other worker your name yourself.
