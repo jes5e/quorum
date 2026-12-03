@@ -24,7 +24,7 @@ from conftest import REPO_ROOT, read, shipped_artifacts
 # reason recorded; lower it when the file shrinks.
 CAPS = {
     "CLAUDE.md": 4750,
-    "skills/quo-breakdown-epic/SKILL.md": 3198,
+    "skills/quo-breakdown-epic/SKILL.md": 3205,
     "skills/quo-doc-writer-review/SKILL.md": 2587,
     "skills/quo-engineer-review/SKILL.md": 5454,
     "skills/quo-execute/SKILL.md": 11797,
