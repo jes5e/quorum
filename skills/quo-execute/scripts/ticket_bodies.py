@@ -46,7 +46,7 @@ proposal in its order, so no line is dropped by construction.
 A section runs from its exact heading to the next heading of the Analyst's
 output contract, or to the `Analyst verdict:` trailer line; any other `###`
 heading stays in the section it sits in. The first level-1 or level-2 heading
-after the sections starts a tail that is all rest, such as an appended
+after the first contract heading starts a tail that is all rest, such as an appended
 amendment. The four directive and relay sections are required, and a contract
 heading repeated before the tail fails. Fenced blocks (``` or ~~~) hold no
 headings. The helper reads the proposal file as it stands and cannot tell a
