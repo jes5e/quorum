@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-from conftest import TICKET_BODIES, load_script, script_path
+from conftest import AGENT_ANALYST, TICKET_BODIES, load_script, read, script_path
 
 mod = load_script(TICKET_BODIES)
 SCRIPT = script_path(TICKET_BODIES)
@@ -185,8 +185,8 @@ def test_issue_file_carries_the_proposal_under_the_relay_headings(issue_store, c
     _, out, _ = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
     text = open(out, encoding="utf-8", newline="").read()
     order = [ISSUE["body"], "## Authoritative design directive (from the Analyst gate)",
-             "## Design context (Analyst's Why / Alternatives considered / Options the body did not consider)",
-             "## Blast radius", "## Design decisions for writers"]
+             "## Blast radius", "## Design decisions for writers", "## The rest of the proposal, verbatim",
+             "### Why"]
     assert [text.index(s) for s in order] == sorted(text.index(s) for s in order)
     assert "Do R-A — `keep_this_ident`.\n```text\n### not a heading inside a fence\n```\n" in text
     assert "### Policy decisions this change implies\n\nNone — the recommendation leaves no policy question open." in text
@@ -225,13 +225,18 @@ def test_missing_required_proposal_section_fails_with_one_line_and_no_file(issue
     assert not (tmp / ".quorum").exists()
 
 
+def test_every_contract_heading_the_helper_parses_is_one_the_analyst_emits():
+    analyst = read(AGENT_ANALYST)
+    assert [h for h in mod.CONTRACT_HEADINGS if h not in analyst] == []
+
+
 def test_a_non_contract_subheading_stays_in_its_section(issue_store, capsys):
     _, proposal = issue_store
     proposal.write_text(PROPOSAL.replace("Do R-A", "### B.2 — second stage\n\nB.2 text.\n\nDo R-A"), encoding="utf-8")
     _, out, _ = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
     text = open(out, encoding="utf-8").read()
     assert "### B.2 — second stage\n\nB.2 text." in text
-    assert text.index("B.2 text.") < text.index("## Design context")
+    assert text.index("B.2 text.") < text.index("## Blast radius")
 
 
 def test_an_appended_tail_is_carried_whole_at_the_end(issue_store, capsys):
@@ -255,7 +260,7 @@ def test_a_repeated_contract_heading_fails_naming_it(issue_store, capsys):
 def test_a_tilde_fence_holds_no_heading():
     fenced = "~~~sh\n# a shell comment\n## not a heading\n~~~\n"
     sections, rest = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
-    assert rest == "" and fenced in sections["### Recommended approach"]
+    assert rest == "### Why\n\nw\n" and fenced in sections["### Recommended approach"]
     assert mod.contracts_section("## Epic-wide contracts\n" + fenced + "x\n") == "## Epic-wide contracts\n" + fenced + "x\n"
 
 

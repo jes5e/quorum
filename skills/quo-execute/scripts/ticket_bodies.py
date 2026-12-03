@@ -37,8 +37,6 @@ section's text copied whole:
 
 - `## Authoritative design directive (from the Analyst gate)`: its
   `### Recommended approach` and `### Policy decisions this change implies`;
-- `## Design context (...)`: its `### Why`, `### Alternatives considered` and
-  `### Options the body did not consider`, those it has;
 - `## Blast radius`: its `### Blast radius`;
 - `## Design decisions for writers`: its `### Decisions for writers`.
 
@@ -86,8 +84,6 @@ CONTRACT_HEADINGS = (
 PROPOSAL_BLOCKS = (
     ("## Authoritative design directive (from the Analyst gate)",
      ("### Recommended approach", "### Policy decisions this change implies"), True),
-    ("## Design context (Analyst's Why / Alternatives considered / Options the body did not consider)",
-     ("### Why", "### Alternatives considered", "### Options the body did not consider"), False),
     ("## Blast radius", ("### Blast radius",), True),
     ("## Design decisions for writers", ("### Decisions for writers",), True),
 )
