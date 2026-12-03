@@ -183,7 +183,7 @@ def compose(task, subtasks, epic):
 
 
 def proposal_sections(text):
-    """({relayed heading: section text from heading line on}, rest, tail heading or None).
+    """({relayed heading: section text from heading line on}, rest) of a proposal.
 
     A section runs to the next contract heading or the `Analyst verdict:` line;
     any other `###` heading stays inside it. Every line in no relayed section
@@ -192,11 +192,11 @@ def proposal_sections(text):
     repeated before the tail fails.
     """
     relayed = {n for _, names, _ in PROPOSAL_BLOCKS for n in names}
-    sections, seen, current, fence, tail_heading = {}, set(), None, None, None
+    sections, seen, current, fence, in_tail = {}, set(), None, None, False
     rest = []
     for line in text.splitlines(keepends=True):
         was_open, fence = fence, fence_after(line, fence)
-        if not (tail_heading or was_open or fence):
+        if not (in_tail or was_open or fence):
             heading = line.rstrip()
             if heading in CONTRACT_HEADINGS:
                 if heading in seen:
@@ -208,27 +208,24 @@ def proposal_sections(text):
             elif line.startswith("Analyst verdict:"):
                 current = None
             elif seen and re.match(r"^#{1,2} ", line):
-                current, tail_heading = None, heading
+                current, in_tail = None, True
         if current is not None:
             sections[current] += line
         else:
             rest.append(line)
-    return sections, "".join(rest), tail_heading
+    return sections, "".join(rest)
 
 
 def compose_issue(issue, proposal_text):
     parts = [f"# Issue {issue['ticket_id']}: {issue.get('title', '')}\n\n", issue.get("body") or "", "\n"]
     if proposal_text is None:
         return "".join(parts)
-    sections, rest, tail_heading = proposal_sections(proposal_text)
+    sections, rest = proposal_sections(proposal_text)
     for relay, names, required in PROPOSAL_BLOCKS:
         found = [sections[n] for n in names if n in sections]
         if required and len(found) < len(names):
             missing = ", ".join(f"`{n}`" for n in names if n not in sections)
-            if tail_heading:
-                raise FetchError(f"the proposal's `{tail_heading}` heading, a level-1 or level-2 heading, "
-                                 f"ends its contract sections before {missing}")
-            raise FetchError(f"the proposal has no {missing} section")
+            raise FetchError(f"the proposal has no {missing} heading line")
         if not found:
             continue
         if len(names) == 1:  # the relay heading replaces the section's own

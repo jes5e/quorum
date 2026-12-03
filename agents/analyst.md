@@ -47,7 +47,7 @@ This subagent always runs cold. Each dispatch is a single-shot analysis against 
 
 ## Structured-output contract (Analyst → orchestrator)
 
-On a Design Proposal dispatch, return the analysis as a single markdown response with the following shape; the premise-check dispatch (below) has its own return. The orchestrator surfaces the body of the proposal to the user as prose and consumes the trailer for routing.
+On a Design Proposal dispatch, return the analysis as a single markdown response with the following shape; the premise-check dispatch (below) has its own return. Emit each `###` heading exactly as shown, with nothing added to the line: `/quo-fix-issue`'s helper finds each section by its exact heading line. The orchestrator surfaces the body of the proposal to the user as prose and consumes the trailer for routing.
 
 ```
 ## Design Proposal for <issue-id>
