@@ -112,6 +112,8 @@ The role files change, so:
 
 Retire the overseer's interim rule (relays inline) at the same time. Do it at a quiet point, letting a fix-issue run finish its current Issue first.
 
+**Correction (2026-12-09):** the quiet point was unneeded. The new role files accept the old relay form, a session that re-reads mid-run switches at its next step, and agent files hot-reload, so the sync was safe mid-run.
+
 ### Watch: the first live_edit `/quo-fix-issue` run
 
 - Fresh dispatches cost a path, not 30–90 KB.
