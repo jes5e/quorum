@@ -475,7 +475,7 @@ Notes:
 
 Generate each requested doc for the stack settled in `### The project's stack`:
 
-- **Engineering best practices** (`docs/engineering-best-practices.md`) — coding standards, error handling conventions, module/package boundary rules, async/concurrency patterns, type design, API conventions, observability, storage patterns, security, code style, and dependency management. Ground every recommendation in the project's actual stack (e.g., for a Rust/tonic/tokio project: thiserror for errors, tracing for observability, dashmap for concurrency, clippy/fmt for style). Always include file and function size limits fitted to the stack, with their reason: a file small enough for an agent to read and change whole. A check that fails on growth guards them: the stack's linter rule, run by the `Lint` command, where the linter has one, and otherwise a small test run by `Full test`. Always include a comments section whose goal is that comments reduce the effort needed to understand and safely change the code, so a reader — including an agent — does not have to reconstruct intent or relationships from scattered implementations, tests, or design documents; keep comments accurate and specific. State it in the project's own terms and cover these points:
+- **Engineering best practices** (`docs/engineering-best-practices.md`) — coding standards, error handling conventions, module/package boundary rules, async/concurrency patterns, type design, API conventions, observability, storage patterns, security, code style, and dependency management. Ground every recommendation in the project's actual stack (e.g., for a Rust/tonic/tokio project: thiserror for errors, tracing for observability, dashmap for concurrency, clippy/fmt for style). Always include file and function size limits fitted to the stack, with their reason: a file small enough for an agent to read and change whole. Name the check that guards them on growth: the stack's linter rule, run by the `Lint` command, where the linter has one, and otherwise a small test run by `Full test`. Always include a comments section whose goal is that comments reduce the effort needed to understand and safely change the code, so a reader — including an agent — does not have to reconstruct intent or relationships from scattered implementations, tests, or design documents; keep comments accurate and specific. State it in the project's own terms and cover these points:
   - Enforce checkable facts in code (types, enums, named constants, exhaustive matches, assertions, tests) rather than in comments; keep the comment that explains why a constraint exists, what depends on it, or why a reasonable alternative would be wrong.
   - Explain intent, reasoning, and relationships — non-obvious ordering, concurrency assumptions, external constraints, tradeoffs, rejected alternatives, connections across operations or files; keep a flow overview only when it explains a dependency, invariant, or purpose the individual operations do not make clear, never a replay of them.
   - Document what a test establishes: its purpose, what its setup and assertions establish, and coverage limits; claim detection of a specific regression only when a buggy version or a deliberate perturbation made the test fail for the expected reason, and scope the claim to that evidence.
@@ -494,8 +494,6 @@ Generate each requested doc for the stack settled in `### The project's stack`:
 Each guide should be comprehensive but practical — opinionated defaults, not exhaustive references. Use the project's own technology choices as concrete examples throughout.
 
 After generating, ask the user to review the generated docs and confirm before proceeding.
-
-Setup writes guides, not project code, so when it generates the engineering guide, file an Issue with `/quo-file-issue` to build the guard its size limits name.
 
 #### Writing the CLAUDE.md section
 
@@ -521,6 +519,8 @@ Then write or update a `## Documentation Locations` section in the project's CLA
 - **Test review guide**: <path>
 - **Doc writing guide**: <path>
 ```
+
+Setup writes guides, not project code, so when it generated the engineering guide, file an Issue with `/quo-file-issue`, which needs this section, to build the guard its size limits name.
 
 ### Bootstrap PRD/SDD from existing codebase (optional)
 
