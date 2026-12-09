@@ -440,6 +440,10 @@ If a hive exists:
 
 **Important:** This workflow has no Ideas hive. If the target repo already has an Ideas hive from a prior setup, do not remove it — but note that quorum skills will not use it.
 
+### The project's stack
+
+The generated guides and the Build Commands suggestions both fit the project's stack, so settle it here, before either. Read it from the repo: CLAUDE.md, any existing guides and SDD, manifests and build files. If the repo holds several stacks, ask which one the workflow targets. Talk through what the files don't show (all of it, in a new or nearly empty repo) with the user in prose, not `AskUserQuestion`, because this is a discussion rather than a pick from a list: the project's purpose, language, build system, test framework, and any conventions they already hold. Answer their questions and recommend when they are unsure; the choice is theirs.
+
 ### Documentation Locations
 
 After hives are configured, set up the `## Documentation Locations` section in CLAUDE.md.
@@ -464,14 +468,14 @@ If yes (or for any individual rows the user opted to change), walk through each 
 Notes:
 - **PRD and Internal architecture docs (SDD)** describe what the project is and how it's designed. If skipped here, the **Bootstrap PRD/SDD from existing codebase** subsection below offers to create them by exploring the repo. Don't auto-generate from a static template — they need real content drawn from the project.
 - **Customer-facing docs** should not be generated during setup — offer to point to `README.md` which the Doc Writer agent will create during execution.
-- The four boilerplate guides (engineering, test writing, test review, doc writing) can each independently be provided by the user or generated from a template tailored to the detected stack.
+- The four boilerplate guides (engineering, test writing, test review, doc writing) can each independently be provided by the user or generated from a template tailored to the project's stack.
 - You may batch multiple high-level decisions into a single `AskUserQuestion` if it reads clearly, but the user must be able to give a different answer per doc type. Path collection always happens as prose in the next turn — never as an option label.
 
 #### Generating docs
 
-Before generating any docs, determine the project's technology stack from CLAUDE.md, the SDD, `Cargo.toml`, `package.json`, `go.mod`, or similar manifest files. Then generate each requested doc tailored to that stack:
+Generate each requested doc for the stack settled in `### The project's stack`:
 
-- **Engineering best practices** (`docs/engineering-best-practices.md`) — coding standards, error handling conventions, module/package boundary rules, async/concurrency patterns, type design, API conventions, observability, storage patterns, security, code style, and dependency management. Ground every recommendation in the project's actual stack (e.g., for a Rust/tonic/tokio project: thiserror for errors, tracing for observability, dashmap for concurrency, clippy/fmt for style). Always include a comments section whose goal is that comments reduce the effort needed to understand and safely change the code, so a reader — including an agent — does not have to reconstruct intent or relationships from scattered implementations, tests, or design documents; keep comments accurate and specific. State it in the project's own terms and cover these points:
+- **Engineering best practices** (`docs/engineering-best-practices.md`) — coding standards, error handling conventions, module/package boundary rules, async/concurrency patterns, type design, API conventions, observability, storage patterns, security, code style, and dependency management. Ground every recommendation in the project's actual stack (e.g., for a Rust/tonic/tokio project: thiserror for errors, tracing for observability, dashmap for concurrency, clippy/fmt for style). Always include file and function size limits fitted to the stack, with their reason: a file small enough for an agent to read and change whole. A check that fails on growth guards them: the stack's linter rule, run by the `Lint` command, where the linter has one, and otherwise a small test run by `Full test`. Always include a comments section whose goal is that comments reduce the effort needed to understand and safely change the code, so a reader — including an agent — does not have to reconstruct intent or relationships from scattered implementations, tests, or design documents; keep comments accurate and specific. State it in the project's own terms and cover these points:
   - Enforce checkable facts in code (types, enums, named constants, exhaustive matches, assertions, tests) rather than in comments; keep the comment that explains why a constraint exists, what depends on it, or why a reasonable alternative would be wrong.
   - Explain intent, reasoning, and relationships — non-obvious ordering, concurrency assumptions, external constraints, tradeoffs, rejected alternatives, connections across operations or files; keep a flow overview only when it explains a dependency, invariant, or purpose the individual operations do not make clear, never a replay of them.
   - Document what a test establishes: its purpose, what its setup and assertions establish, and coverage limits; claim detection of a specific regression only when a buggy version or a deliberate perturbation made the test fail for the expected reason, and scope the claim to that evidence.
@@ -490,6 +494,8 @@ Before generating any docs, determine the project's technology stack from CLAUDE
 Each guide should be comprehensive but practical — opinionated defaults, not exhaustive references. Use the project's own technology choices as concrete examples throughout.
 
 After generating, ask the user to review the generated docs and confirm before proceeding.
+
+Setup writes guides, not project code, so when it generates the engineering guide, file an Issue to build the guard its size limits name.
 
 #### Writing the CLAUDE.md section
 
@@ -668,34 +674,15 @@ After Documentation Locations is set, walk the user through the project's build/
 
 **This section is required.** Unlike Documentation Locations, the user cannot skip the Build Commands walkthrough on first-time setup. Auto-detection alone is unsafe on polyglot projects, monorepos, and projects with custom build systems (Bazel, Buck, Nx, etc.) — silently running the wrong commands would mask real failures. The walkthrough must complete before setup is considered complete.
 
-#### Detect the stack
-
-Inspect the repo for one or more of these manifest files to identify the stack and propose sensible defaults:
-
-| Manifest | Stack | Proposed defaults |
-|---|---|---|
-| `Cargo.toml` (with `[workspace]`) | Rust workspace | `cargo check --workspace` / `cargo fmt` / `cargo clippy --workspace --all-targets -- -D warnings` / `cargo test -p <crate>` / `cargo test --workspace` |
-| `Cargo.toml` (single crate) | Rust crate | `cargo check` / `cargo fmt` / `cargo clippy --all-targets -- -D warnings` / `cargo test --lib` / `cargo test` |
-| `package.json` + `tsconfig.json` | Node/TypeScript | `tsc --noEmit` / `prettier --write .` / `eslint .` / `vitest run <path>` / `vitest run` |
-| `package.json` (no tsconfig) | Node/JavaScript | (skip Compile/type-check or use empty default) / `prettier --write .` / `eslint .` / `vitest run <path>` / `vitest run` |
-| `package.json` + `jest.config.*` | Node + jest | substitute `jest <path>` / `jest` for the test slots above |
-| `pyproject.toml` or `setup.py` | Python | `mypy .` / `black .` / `ruff check .` / `pytest <path>` / `pytest` |
-| `pyproject.toml` + `poetry.lock` | Python (Poetry) | prefix the Python defaults with `poetry run` |
-| `go.mod` | Go | `go build ./...` / `gofmt -w .` / `golangci-lint run` / `go test ./<pkg>/...` / `go test ./...` |
-| `pom.xml` or `build.gradle` | Java | `mvn compile` (or `gradle build`) / no format default — ask user / no lint default — ask user / `mvn test -Dtest=<name>` / `mvn test` |
-| (none of the above) | Other / unknown | No defaults — prompt the user to fill each command manually. |
-
-If multiple manifests are present (polyglot repo or monorepo), surface this to the user and ask which stack the workflow should target. Polyglot projects may need to wrap commands in a per-package script — that's the user's choice, not the skill's.
-
 #### Walk through each command slot
 
-Use `AskUserQuestion` once per command slot, surfacing the detected default as the recommended option. Walk all five slots in order:
+Use `AskUserQuestion` once per command slot, recommending the command that the stack settled in `### The project's stack` conventionally uses. Walk all five slots in order:
 
-1. **Compile/type-check** — recommended: <detected>. Options: "Use the recommended default" / "I'll provide a custom command" / (for interpreted languages with no static type-checker) "This project has no type-check step — leave empty".
-2. **Format** — recommended: <detected>. Options: "Use the recommended default" / "I'll provide a custom command".
-3. **Lint** — recommended: <detected>. Options: "Use the recommended default" / "I'll provide a custom command".
-4. **Narrow test** (single file or package) — recommended: <detected>. Options: "Use the recommended default" / "I'll provide a custom command".
-5. **Full test** (whole suite) — recommended: <detected>. Options: "Use the recommended default" / "I'll provide a custom command".
+1. **Compile/type-check** — recommended: <suggested>. Options: "Use the recommended default" / "I'll provide a custom command" / (for interpreted languages with no static type-checker) "This project has no type-check step — leave empty".
+2. **Format** — recommended: <suggested>. Options: "Use the recommended default" / "I'll provide a custom command".
+3. **Lint** — recommended: <suggested>. Options: "Use the recommended default" / "I'll provide a custom command".
+4. **Narrow test** (single file or package) — recommended: <suggested>. Options: "Use the recommended default" / "I'll provide a custom command".
+5. **Full test** (whole suite) — recommended: <suggested>. Options: "Use the recommended default" / "I'll provide a custom command".
 
 For the Compile/type-check slot, an empty value is acceptable for interpreted languages without a static type-checker. For all four other slots, an empty value is **not** acceptable — re-prompt with the recommended default and a note that downstream skills require a value.
 
