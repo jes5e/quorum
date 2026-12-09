@@ -442,7 +442,7 @@ If a hive exists:
 
 ### The project's stack
 
-The generated guides and the Build Commands suggestions both fit the project's stack, so settle it here, before either. Read it from the repo: CLAUDE.md, any existing guides and SDD, manifests and build files. If the repo holds several stacks, ask which one the workflow targets. Talk through what the files don't show (all of it, in a new or nearly empty repo) with the user in prose, not `AskUserQuestion`, because this is a discussion rather than a pick from a list: the project's purpose, language, build system, test framework, and any conventions they already hold. Answer their questions and recommend when they are unsure; the choice is theirs.
+The generated guides and the Build Commands suggestions both fit the project's stack, so settle it here, before either. Read it from the repo: CLAUDE.md, any existing guides and SDD, manifests and build files. If the repo holds several stacks, ask which one the workflow targets. Talk through what the files don't show of its language, build system, test framework, and conventions with the user, in prose rather than `AskUserQuestion`, because this is a discussion, not a pick from a list. In a new or nearly empty repo they show none of it, so start from what the project is for. Answer their questions and recommend when they are unsure; the choice is theirs.
 
 ### Documentation Locations
 
@@ -495,7 +495,7 @@ Each guide should be comprehensive but practical — opinionated defaults, not e
 
 After generating, ask the user to review the generated docs and confirm before proceeding.
 
-Setup writes guides, not project code, so when it generates the engineering guide, file an Issue to build the guard its size limits name.
+Setup writes guides, not project code, so when it generates the engineering guide, file an Issue with `/quo-file-issue` to build the guard its size limits name.
 
 #### Writing the CLAUDE.md section
 
