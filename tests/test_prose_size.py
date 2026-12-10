@@ -23,7 +23,7 @@ from conftest import REPO_ROOT, read, shipped_artifacts
 # Raise an entry in the same commit that grows its file, with the growth's
 # reason recorded; lower it when the file shrinks.
 CAPS = {
-    "CLAUDE.md": 4836,
+    "CLAUDE.md": 4830,
     "skills/quo-breakdown-epic/SKILL.md": 3205,
     "skills/quo-decider-handoff/SKILL.md": 1519,
     "skills/quo-decider-resume/SKILL.md": 265,

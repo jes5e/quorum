@@ -54,7 +54,7 @@ The design rules above, and the scratch-file convention and contract keys below,
 
 ## Bash etiquette in this repo
 
-Every Bash tool call in this repo is a **single literal command** — one binary plus its arguments — for every Claude instance: leads, workers, reviewers, ad-hoc sessions. Each forbidden shape below trips a Claude Code matcher and re-prompts the user, even on previously-approved repos. The role files carry their own `Shell-command etiquette` bullet for spawned workers; keep the two consistent.
+Every Bash tool call in this repo is a **single literal command** — one binary plus its arguments — for every Claude instance: leads, workers, reviewers, ad-hoc sessions. Each forbidden shape below trips a Claude Code matcher and re-prompts the user, even on previously-approved repos. The Engineer, Test Writer, PM, and Analyst role files carry their own `Shell-command etiquette` bullet; keep them consistent with this section.
 
 **Forbidden:**
 
@@ -133,7 +133,7 @@ These keys appear in the *target repo's* CLAUDE.md (not this one). `quo-setup` w
 - `Narrow test`
 - `Full test`
 
-**Bundled helper scripts are not contract keys.** Each skill resolves its own scripts at runtime from the base directory Claude Code shows in the skill invocation header, because per-machine paths committed to a tracked CLAUDE.md break multi-engineer repos (a `## Skill Paths` section was removed for that reason, b.963). The runtime-resolution conventions are in `docs/doc-writing-guide.md` `## Querying tickets` and `## The lookup-key pattern`.
+**Bundled helper scripts are not contract keys.** Each skill resolves its own scripts at runtime from the base directory Claude Code shows in the skill invocation header, because per-machine paths committed to a tracked CLAUDE.md break multi-engineer repos. The runtime-resolution conventions are in `docs/doc-writing-guide.md` `## Querying tickets` and `## The lookup-key pattern`.
 
 `quo-execute`, `quo-fix-issue`, and `quo-breakdown-epic` hard-fail with `Run /quo-setup first.` if (i) either contract section, or any required key inside it, is missing from the target repo's CLAUDE.md, or (ii) any required hive (Plans, Issues, Specs) is missing from the target repo's bees workspace. Preserve that precondition in any edit to these skills.
 
