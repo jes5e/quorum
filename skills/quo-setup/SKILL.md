@@ -166,6 +166,8 @@ Print this paragraph to the user verbatim:
 
 #### Re-register each on-disk hive
 
+`colonize-hive` keeps an existing marker's tiers and status values but drops its `allowed_resolvers` and `description`, from both the marker and this machine's registration, which is where bees enforces resolvers. Pass any the marker has, so each hive stays as restricted as its committed marker.
+
 For each entry in `on_disk_hives`, branch on the hive name:
 
 **Canonical hives (`issues`, `plans`, and `specs`)** — apply the canonical defaults verbatim. The scope glob is the repo root with a trailing `/**`.
