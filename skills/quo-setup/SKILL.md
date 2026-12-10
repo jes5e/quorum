@@ -166,7 +166,7 @@ Print this paragraph to the user verbatim:
 
 #### Re-register each on-disk hive
 
-Re-register each hive in `on_disk_hives` from its own committed marker, which already holds its name, tiers and status values: run `bees colonize-hive` with the hive's path and `--scope "<repo-root>/**"`, and without `--name`, which would overwrite the marker's display name. `colonize-hive` does drop the marker's `allowed_resolvers` and `description`, from both the marker and this machine's registration, which is where bees enforces resolvers; pass any the marker has.
+Re-register each hive in `on_disk_hives` from its own committed marker: `bees colonize-hive` takes the hive's name, tiers and status values from the marker when none are passed, so run it with the hive's path and `--scope "<repo-root>/**"` and without `--name`, which would overwrite the marker's display name. `colonize-hive` does drop the marker's `allowed_resolvers` and `description`, from both the marker and this machine's registration, which is where bees enforces resolvers; pass any the marker has.
 
 Then validate the canonical hives as `#### Create or validate` does for a hive that exists, so the user decides any change to a marker that lacks or differs from `## Valid configuration`.
 
