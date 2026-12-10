@@ -318,7 +318,7 @@ The `external reference` line is a convention, not a contract — `reference_mat
 
 #### C. Pick a resolver name (URL-pattern heuristic)
 
-The resolver name written into `reference_materials` is selected by URL pattern matching. The names are labels quorum's own readers key on (`/quo-fix-issue`'s GitHub close-out reads `github-issue`); bees resolves none of them, so the roles that need the upstream content fetch the URL with `WebFetch`.
+The resolver name written into `reference_materials` is selected by URL pattern matching. The names are labels quorum's own readers key on (`/quo-fix-issue`'s GitHub close-out reads `github-issue`); bees resolves none of them.
 
 The pattern table:
 

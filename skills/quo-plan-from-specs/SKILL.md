@@ -8,7 +8,7 @@ argument-hint: "<prd-path> <sdd-path> [--feature \"<title>\"]"
 
 ## Overview
 
-This skill is the entry point for users who **already have a PRD and SDD on disk** — authored by hand, by external tooling, or accumulated across prior planning runs — and want to turn them into a Plan Bee with Epics ready for `/quo-breakdown-epic` and `/quo-execute`. It does **not** author the PRD or SDD; it consumes them as given.
+This skill is the entry point for users who **already have a PRD and SDD on disk** — authored by hand or by external tooling — and want to turn them into a Plan Bee with Epics ready for `/quo-breakdown-epic` and `/quo-execute`. It does **not** author the PRD or SDD; it consumes them as given.
 
 Positioning relative to `/quo-plan`:
 
