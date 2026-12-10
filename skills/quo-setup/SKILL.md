@@ -170,7 +170,7 @@ Print this paragraph to the user verbatim:
 
 For each entry in `on_disk_hives`, branch on the hive name:
 
-**Canonical hives (`issues`, `plans`, and `specs`)** — apply the canonical defaults verbatim. The scope glob is the repo root with a trailing `/**`.
+**Canonical hives (`issues`, `plans`, and `specs`)** — apply the canonical tiers and status values verbatim. The scope glob is the repo root with a trailing `/**`.
 
 Run the per-hive registration:
 
