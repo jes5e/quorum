@@ -2,10 +2,11 @@
 id: b.qqc
 type: bee
 title: 'Cleanup from prompt audit 1 and the article review: lint check-mode contradiction, CRITICAL markers, maintainer-only text, bees recipes, resolver names'
-status: open
-created_at: '2026-12-10T13:09:18.483845'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-10T13:09:18.483845'
+status: done
+schema_version: '0.1'
 guid: qqc41p4gmcd7rz1o7s7g3fs4xp8g89hn
 ---
 
@@ -57,3 +58,42 @@ Operator go 2026-12-10.
 
 Audit flag F2 (takeover's "RE-OPEN", kept: it has a reason); the routing trailers and "NEVER push" (structural guard and operator policy); the operator's non-quorum skills.
 
+## Closed (2026-12-10)
+
+Merged by fast-forward from `2408da8` to `e6ca7a6`: four commits, both droppable extras kept. The operator gave "ok" at Checkpoint 1 and "merge it". The work was Worker 3's; its checkpoints are `~/.quorum-overseer/bqqc-checkpoint-1.md` (the probe and design) and `-2.md`. One cold round returned three wording findings, all applied. Full test passes on `main` (668), run by the overseer, who also read the full diff.
+
+**Net shipped: −1,143 words.**
+
+| File | Δ |
+|---|---|
+| quo-file-issue | −483 |
+| pm.md | −427 |
+| engineer.md | −120 |
+| plan-from-specs | −65 |
+| analyst.md | −40 |
+| test-writer-review | −5 |
+| engineer-review | −3 |
+
+The only addition is the lint step's +4. Docs: SDD −42, doc-writing guide −39, PRD −28.
+
+### What landed
+
+- **The lint step:** "Run the `Lint` and `Format` commands from CLAUDE.md `## Build Commands` in check mode, never autofix". It no longer names ruff, black or eslint.
+- **Markers cut:** "(CRITICAL)" ×3 and "(HIGH PRIORITY)" / "Be aggressive here." The contract "required on every review" stays.
+- **Maintainer-only text cut:** the "Future maintainers" lines in pm.md (R-355 and R-374 keep the rules), file-issue's maintainer asides, `### Cross-reference`, and the 130-word hedge on the dedupe query (now one sentence, confirmed by probe), plus plan-from-specs' migration paragraph.
+- **Recipes cut:** pm.md's Spec Bee walk, analyst.md's parenthetical and engineer.md's four `update-ticket` blocks. Kept: the facts the help omits (`Invalid status 'in_progress'`; the multi-line query example doesn't run; a query can't filter on or report `reference_materials`).
+- **Resolver names (item 5, by probe):**
+  - bees accepts any resolver name on create, except in a hive with an allowed list;
+  - its built-in GitHub resolver is `github`;
+  - quorum keeps writing `github-issue` / `linear-issue` / `url`, as labels its own readers key on (fix-issue's GitHub close-out and a test pin);
+  - the "future-proof" and "not yet" sentences are cut;
+  - the SDD records the rejected `github` switch. Switching would pull the whole issue into context on every read, touch about ten readers, and add bees coupling. Revisit if a fix run shows the WebFetch digest losing something the fix needed, or a private repo WebFetch can't reach.
+
+### Later, not in this batch
+
+- file-issue's other spelled-out recipes and its Cancel-exit "Do NOT" bullets;
+- a pre-existing label mismatch (`File anyway` vs `File new`).
+
+### Sync
+
+Safe now: text only, no contract string changed. Role files change, so every session re-reads them.
