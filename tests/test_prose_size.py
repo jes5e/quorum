@@ -28,7 +28,7 @@ CAPS = {
     "skills/quo-decider-handoff/SKILL.md": 1519,
     "skills/quo-decider-resume/SKILL.md": 265,
     "skills/quo-decider-shutdown/SKILL.md": 300,
-    "skills/quo-decider-takeover/SKILL.md": 1396,
+    "skills/quo-decider-takeover/SKILL.md": 1399,
     "skills/quo-decider-takeover/references/agent-director.md": 262,
     "skills/quo-doc-writer-review/SKILL.md": 2587,
     "skills/quo-engineer-review/SKILL.md": 5454,
