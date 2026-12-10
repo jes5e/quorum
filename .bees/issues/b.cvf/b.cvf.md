@@ -2,10 +2,11 @@
 id: b.cvf
 type: bee
 title: quo-setup fast path re-colonize rewrites .hive/identity.json and drops allowed_resolvers
-status: open
-created_at: '2026-09-03T23:39:36.409791'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-09-03T23:39:36.409791'
+status: open
+schema_version: '0.1'
 guid: cvfmnfyztkk5y6df17xa2w8otareiymg
 ---
 
@@ -34,4 +35,15 @@ Correctness. `allowed_resolvers` governs which `reference_materials` resolvers a
 ## Background and rationale
 
 Surfaced by the `/quo-fix-issue b.y2q` run in worktree `quorum-gauge-crash` on 2026-09-03; the run reported it as an unstaged side effect and deliberately excluded it. The same fast path runs at the start of every worktree-isolated quorum run, so the exposure recurs on every parallel run.
+
+## Second occurrence (2026-12-09)
+
+Reported by the Agent Director session, from an event_consumer_service worker (notifications-ecs31): registering the hives in a new worktree with `/quo-setup`'s fast path (`colonize-hive`, then `set-types` and `set-status-values` for issues, plans and specs) left `.bees/specs/.hive/identity.json` without `allowed_resolvers`. The project's workaround, now in its CLAUDE.md ("New checkout or worktree"), is `git checkout .bees/specs/.hive/identity.json` after colonizing.
+
+**The three questions:**
+- **How often:** every fast path on an existing hive; seen in two projects (quorum 2026-09-03, event_consumer_service 2026-12).
+- **Announces itself:** no. It shows only in a marker diff.
+- **Recovered unaided:** no. One run excluded the change by hand; the other project wrote a workaround into its CLAUDE.md.
+
+`bees colonize-hive -h` now shows `--allowed-resolvers JSON`, so the fast path can pass the existing marker's settings through. The fix is still to be scoped as a small batch: one goal sentence in the fast path ("re-registering leaves the hive's identity marker unchanged"). An upstream bees report is also worth filing if `colonize-hive` on an existing marker is meant to keep its fields.
 
