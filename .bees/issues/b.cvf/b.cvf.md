@@ -107,3 +107,14 @@ A bees report is drafted in Checkpoint 1 ("`colonize-hive` on an existing marker
 ### Later, not done here
 
 `colonize-hive` already restores the tiers and status values from the marker. That makes the fast path's `set-*` calls and most of the unknown-hive walkthrough redundant: a possible ~−300-word simplification, as its own ticket if wanted.
+
+## Follow-up (2026-12-09): the canonical block's "verbatim" contradicts the new sentence
+
+event_consumer_service's fresh-eyes review of the merged text caught a contradiction. `#### Re-register each on-disk hive` says to pass each marker's `allowed_resolvers`, but the canonical-hives line still says "apply the canonical defaults verbatim", and the specs command shows no `--allowed-resolvers`. An agent copying the block exactly would register an unrestricted specs hive.
+
+This is the round-1 nit that Worker 2 declined, after a fresh agent passed the flag anyway. A second independent reviewer has now flagged it, and ecs wrote a workaround into its CLAUDE.md because of it. That's a real cost for a 3-word rewording inside one step, with no new rule.
+
+**Fix:** "apply the canonical tiers and status values verbatim" (+3). The command block itself stays without the flag (role-play (b): repos without a restriction). Operator "yes" 2026-12-09, Worker 2.
+
+Declined: setup's closing "Anything else?" stalling an unattended session. It's loud (the worker asks its decider), no run shows a cost, and ecs's CLAUDE.md covers it.
+
