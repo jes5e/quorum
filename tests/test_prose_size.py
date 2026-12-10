@@ -56,7 +56,7 @@ CAPS = {
     "agents/doc-reviewer.md": 582,
     "agents/doc-writer.md": 1714,
     "agents/engineer.md": 2708,
-    "agents/pm.md": 5154,
+    "agents/pm.md": 5015,
     "agents/test-reviewer.md": 597,
     "agents/test-writer.md": 2848,
 }
