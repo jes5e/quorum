@@ -2,10 +2,11 @@
 id: b.na4
 type: bee
 title: Decider skills name where a session finds its own session id for the gauge (CLAUDE_CODE_SESSION_ID)
-status: open
-created_at: '2026-12-09T21:28:44.923127'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-09T21:28:44.923127'
+status: done
+schema_version: '0.1'
 guid: na4cgvpdg9jy4n74cn7d5q1jse4qt1u9
 ---
 
@@ -37,3 +38,25 @@ One fact where takeover's ~75% bullet reads the gauge: the decider's own session
 - It names a Claude Code variable, as the orchestrators already do. No new coupling beyond theirs.
 - One cold review under the exit rule.
 
+## Closed (2026-12-09)
+
+Merged by fast-forward from `f08d28b` to `80b37ee`, with the operator's "yes" to the fix and "merge it". The work was Worker 3's; its checkpoint is `~/.quorum-overseer/bna4-checkpoint-1.md`. One cold round returned no findings. Full test passes on `main` (668), run by the overseer, who also read the diff.
+
+**Net shipped: +12 words.** Takeover went 1,380 → 1,392.
+
+### What landed
+
+Takeover's ~75% bullet now reads the gauge "given your own session id: in Claude Code, the `CLAUDE_CODE_SESSION_ID` environment variable". It's the only place a decider reads its own context.
+
+### Declined
+
+- **A clause for handoff's rename record:** nothing keys on that id.
+- **A branch for another CLI with the variable unset:** predicted; the decider skills already depend on Claude Code messaging.
+
+### Sync
+
+Safe now: no manifest, gate or run-state change.
+
+### Watch
+
+A decider's takeover gauge check on a machine with the gauge installed: it gets a number or `no-reading`, never a false `missing`.
