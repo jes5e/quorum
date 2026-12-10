@@ -47,3 +47,15 @@ Reported by the Agent Director session, from an event_consumer_service worker (n
 
 `bees colonize-hive -h` now shows `--allowed-resolvers JSON`, so the fast path can pass the existing marker's settings through. The fix is still to be scoped as a small batch: one goal sentence in the fast path ("re-registering leaves the hive's identity marker unchanged"). An upstream bees report is also worth filing if `colonize-hive` on an existing marker is meant to keep its fields.
 
+## The fuller picture (event_consumer_service's agent, via the operator, 2026-12-09/10)
+
+- **Enforcement comes from the per-machine registration, not the marker.** bees enforces `allowed_resolvers` from `~/.bees/config.json`; the reporter reads the bees source as `src/config.py` around L1039 and `mcp_ticket_ops.py` around L514 (verify before relying on them). A fast-path registration records no restriction, so the worktree's specs hive accepts any resolver. Seen 2026-12-10: in `~/.bees/config.json` the main checkout's specs scope has `allowed_resolvers ['bees']`, and every fast-path worktree has `None`.
+- **The marker rewrite is the visible half.** colonize also rewrites `identity.json` without the key. The `git checkout .bees/specs/.hive/identity.json` workaround restores the file but **not** the enforcement.
+- **Asked for:**
+  - before colonizing, read each committed `.bees/<hive>/.hive/identity.json` and pass its `allowed_resolvers` through `--allowed-resolvers`;
+  - afterwards, check that `.bees` is unchanged in git and that the registration records the same list;
+  - say how to repair a worktree registered by the old fast path (abandon the hive, re-colonize with the list, rerun `set-types` and `set-status-values`);
+  - test on a fresh worktree of a repo with a restricted specs hive.
+
+  These are the reporter's steps. The skill states the goal; the worker decides what text, if any, beyond that is earned.
+
