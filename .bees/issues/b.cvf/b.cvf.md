@@ -5,7 +5,7 @@ title: quo-setup fast path re-colonize rewrites .hive/identity.json and drops al
 parent: null
 reference_materials: null
 created_at: '2026-09-03T23:39:36.409791'
-status: open
+status: done
 schema_version: '0.1'
 guid: cvfmnfyztkk5y6df17xa2w8otareiymg
 ---
@@ -59,3 +59,51 @@ Reported by the Agent Director session, from an event_consumer_service worker (n
 
   These are the reporter's steps. The skill states the goal; the worker decides what text, if any, beyond that is earned.
 
+## Closed (2026-12-09)
+
+Merged by fast-forward to `f74e915`, after a rebase onto `21c5c75`. The operator gave "ok" at Checkpoint 1 and "merge it". The work was Worker 2's; its checkpoints are `~/.quorum-overseer/bcvf-checkpoint-1.md` (the reproduction and design) and `-2.md`. There was one cold round: one wording nit, declined because a fresh agent following the drafted text passed the flag. Full test passes on `main` (668), run by the overseer, who also read the full diff.
+
+**Net shipped: +44 words** in `skills/quo-setup/SKILL.md` (cap 9,498 → 9,542). `docs/sdd.md` −10: its false "the hive's allowed resolver is `bees`, so a Plan Bee can point at a Spec Bee" sentence is cut.
+
+### What landed
+
+At the head of `#### Re-register each on-disk hive`: "`colonize-hive` keeps an existing marker's tiers and status values but drops its `allowed_resolvers` and `description`, from both the marker and this machine's registration, which is where bees enforces resolvers. Pass any the marker has, so each hive stays as restricted as its committed marker."
+
+### How it was verified
+
+The bug and the fix were reproduced on fresh worktrees of quorum.
+
+- **Before the fix:** the registration had no restriction, the marker diff appeared, and a `file-path` resolver was accepted.
+- **After the fix:** the registration has `["bees"]`, `.bees` is clean, and the same resolver is rejected.
+- **A fresh agent** followed the drafted text and passed the flag for specs only.
+- **`~/.bees/config.json`** is byte-identical before and after.
+
+### Where bees enforces (bees-md 0.8.4)
+
+- `mcp_ticket_ops.py` L467–482 and L822–838 check `allowed_resolvers` from the per-machine registration.
+- `colonize_hive_core` Step 0 defaults the tiers and status values from an existing marker, but not `allowed_resolvers` or `description`.
+
+### Declined
+
+- a post-check step (a miss now shows as a marker diff, and checking the registration means reading bees' private config);
+- repair text in the skill;
+- a slow-path sentence (predicted);
+- a detector field;
+- the "canonical defaults verbatim" wording nit;
+- a custom resolver unregistered on the machine now fails loudly (`unknown_resolver`), which is predicted and self-explaining.
+
+### Repair for checkouts registered by the old fast path
+
+Short-lived worktrees need nothing. For a long-lived checkout, from inside it:
+1. Run `bees abandon-hive --hive <h>` for each hive.
+2. Rerun `/quo-setup`. The fast path is eligible again.
+
+The `git checkout .bees/specs/.hive/identity.json` workaround restores the file, not the enforcement. It can go once the fixed skill is synced.
+
+### Upstream
+
+A bees report is drafted in Checkpoint 1 ("`colonize-hive` on an existing marker drops `allowed_resolvers` and `description`"), for the operator to file. Once bees keeps the fields, delete the sentence.
+
+### Later, not done here
+
+`colonize-hive` already restores the tiers and status values from the marker. That makes the fast path's `set-*` calls and most of the unknown-hive walkthrough redundant: a possible ~−300-word simplification, as its own ticket if wanted.
