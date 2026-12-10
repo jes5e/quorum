@@ -166,83 +166,9 @@ Print this paragraph to the user verbatim:
 
 #### Re-register each on-disk hive
 
-`colonize-hive` keeps an existing marker's tiers and status values but drops its `allowed_resolvers` and `description`, from both the marker and this machine's registration, which is where bees enforces resolvers. Pass any the marker has, so each hive stays as restricted as its committed marker.
+Re-register each hive in `on_disk_hives` from its own committed marker, which already holds its name, tiers and status values: run `bees colonize-hive` with the hive's path and `--scope "<repo-root>/**"`, and without `--name`, which would overwrite the marker's display name. `colonize-hive` does drop the marker's `allowed_resolvers` and `description`, from both the marker and this machine's registration, which is where bees enforces resolvers; pass any the marker has.
 
-For each entry in `on_disk_hives`, branch on the hive name:
-
-**Canonical hives (`issues`, `plans`, and `specs`)** — run the per-hive registration:
-
-```bash
-# POSIX (bash / zsh) — for each issues hive:
-bees colonize-hive --name issues --path "<discovered-path>" --scope "<repo-root>/**"
-bees set-status-values --scope hive --hive issues --status-values '["open","done"]'
-
-# POSIX (bash / zsh) — for each plans hive:
-bees colonize-hive --name plans --path "<discovered-path>" --scope "<repo-root>/**"
-bees set-types --scope hive --hive plans --child-tiers '{"t1":["Epic","Epics"],"t2":["Task","Tasks"],"t3":["Subtask","Subtasks"]}'
-bees set-status-values --scope hive --hive plans --status-values '["drafted","ready","in_progress","done"]'
-
-# POSIX (bash / zsh) — for each specs hive:
-bees colonize-hive --name specs --path "<discovered-path>" --scope "<repo-root>/**"
-bees set-types --scope hive --hive specs --child-tiers '{"t1":["Doc","Docs"]}'
-bees set-status-values --scope hive --hive specs --status-values '["drafted","ready"]'
-```
-
-```powershell
-# Windows (PowerShell) — for each issues hive:
-bees colonize-hive --name issues --path "<discovered-path>" --scope "<repo-root>/**"
-bees set-status-values --scope hive --hive issues --status-values '["open","done"]'
-
-# Windows (PowerShell) — for each plans hive:
-bees colonize-hive --name plans --path "<discovered-path>" --scope "<repo-root>/**"
-bees set-types --scope hive --hive plans --child-tiers '{"t1":["Epic","Epics"],"t2":["Task","Tasks"],"t3":["Subtask","Subtasks"]}'
-bees set-status-values --scope hive --hive plans --status-values '["drafted","ready","in_progress","done"]'
-
-# Windows (PowerShell) — for each specs hive:
-bees colonize-hive --name specs --path "<discovered-path>" --scope "<repo-root>/**"
-bees set-types --scope hive --hive specs --child-tiers '{"t1":["Doc","Docs"]}'
-bees set-status-values --scope hive --hive specs --status-values '["drafted","ready"]'
-```
-
-**Unknown hive names** (anything other than `issues`, `plans`, or `specs`) — the canonical defaults do not apply. Do **not** silently re-register with assumed values. Walk the user through registration **inline** in the fast path (the slow path's *Hive Configuration* section is structured around colonizing *missing* hives — wrong shape here, since the on-disk path is already known and only the per-machine config bits are missing).
-
-For each unknown hive, do this inline:
-
-1. Use `AskUserQuestion` to confirm whether to re-register this hive now. Options: "Yes, re-register it" / "Skip this hive". If skipped, note to the user that downstream skills won't see this hive on this machine, and continue to the next on-disk hive.
-
-2. If yes, ask the user for the **child tiers** in prose (free-text — `AskUserQuestion` is multi-choice only, do **not** invent fake "Other" options for free-text answers). Phrase it like:
-
-   > "What child tiers should `<hive-name>` have? Reply with either:
-   > - `none` (this hive holds leaf tickets only — like the `issues` hive), OR
-   > - a JSON object mapping tier keys (`t1`, `t2`, `t3`) to display names, e.g. `{\"t1\": [\"Epic\", \"Epics\"], \"t2\": [\"Task\", \"Tasks\"]}`."
-
-   Wait for the user's reply in the next turn.
-
-3. Then ask for the **status values** in prose, also free-text:
-
-   > "What status values should `<hive-name>` have? Reply with a JSON array of status names in workflow order, e.g. `[\"open\", \"done\"]` or `[\"drafted\", \"ready\", \"in_progress\", \"done\"]`."
-
-   Wait for the user's reply in the next turn.
-
-4. With the answers in hand, register the hive directly. Use the on-disk `<discovered-path>` from the detector output — do **not** re-prompt the user for it:
-
-   ```bash
-   # POSIX (bash / zsh):
-   bees colonize-hive --name <hive-name> --path "<discovered-path>" --scope "<repo-root>/**"
-   # If user gave child tiers as a JSON object (not "none"):
-   bees set-types --scope hive --hive <hive-name> --child-tiers '<user-supplied-json>'
-   bees set-status-values --scope hive --hive <hive-name> --status-values '<user-supplied-json>'
-   ```
-
-   ```powershell
-   # Windows (PowerShell):
-   bees colonize-hive --name <hive-name> --path "<discovered-path>" --scope "<repo-root>/**"
-   # If user gave child tiers as a JSON object (not "none"):
-   bees set-types --scope hive --hive <hive-name> --child-tiers '<user-supplied-json>'
-   bees set-status-values --scope hive --hive <hive-name> --status-values '<user-supplied-json>'
-   ```
-
-   If the user replied `none` for child tiers, omit the `bees set-types` call entirely (matches the `issues` hive shape).
+Then validate the canonical hives as `#### Create or validate` does for a hive that exists, so the user decides any change to a marker that lacks or differs from `## Valid configuration`.
 
 #### Offer the context-usage gauge producer
 
