@@ -2,10 +2,11 @@
 id: b.otz
 type: bee
 title: 'Setup on a new project: talk the project through instead of detecting the stack; generated engineering guide guards file and function size'
-status: open
-created_at: '2026-12-09T15:51:29.153002'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-09T15:51:29.153002'
+status: done
+schema_version: '0.1'
 guid: otz8q4xz1pwvty36b92fy87ek7euqqe2
 ---
 
@@ -62,4 +63,34 @@ Two changes to `/quo-setup`, both asked for by the operator on 2026-12-09 before
 ### First run
 
 The operator's new C++ project, started from an empty folder with `/quo-setup`, then `/quo-plan`. The overseer watches it as a validation run.
+## Closed (2026-12-09)
 
+Merged by fast-forward from `7c26243` to `e3eab32`, with the operator's "yes" at Checkpoint 1 and "yes" to merge. The work was Worker 1's; its checkpoints are `~/.quorum-overseer/botz-checkpoint-1.md` (the design) and `-2.md`. There were three cold rounds: two with behavior findings, then a wording-only round that closed the lane. Full test passes on `main` (668), run by the overseer, who also read the full diff.
+
+**Net shipped: −127 words** in `skills/quo-setup/SKILL.md` (cap 9,625 → 9,498). README +56, `docs/sdd.md` +71, `docs/prd.md` +8; CONTRIBUTING.md −42 (its bullet defending the stack table is deleted).
+
+### What landed
+
+- **`### The project's stack`** comes before Documentation Locations and is the one home for the stack. It reads the stack from the repo's files. In prose, not `AskUserQuestion`, it talks through what the files don't show: language, build system, test framework, linter, conventions. In a new repo it starts from what the project is for. It recommends when the user is unsure; the choice is the user's.
+- **Generated guides and the Build Commands suggestions** both use that section. The 11-row stack table and its polyglot paragraph are gone; the walkthrough recommends what the settled stack conventionally uses.
+- **Fixes an ordering bug:** guides used to be generated before the near-greenfield check, so on an empty repo they had no stack at all.
+- **The engineering guide** sets file and function size limits fitted to the stack, with the reason (a file small enough for an agent to read and change whole). It names the check that guards them: the linter's rule through `Lint` where one exists, otherwise a small test through `Full test`.
+- **The guard:** after `## Documentation Locations` is written, setup files an Issue with `/quo-file-issue` to build the guard. Round 2 caught a first version filed before that section existed, where file-issue would hard-fail.
+
+### Declined
+
+- A CLAUDE.md stack field: nothing reads it.
+- The only-goes-down ceiling for files already over a limit: cut by the operator. Whoever builds the guard meets it loudly on the first run.
+- A rule against a duplicate guard Issue on re-generation: predicted.
+- Adding the stack section to the gauge-only path's skip list: that path already stops.
+
+### Watch: the operator's new C++ project (empty folder → `/quo-setup` → `/quo-plan`)
+
+- The conversation happens in prose, and the stack is agreed before any guide is generated.
+- The guides name the real tools; the Build Commands suggestions are CMake/CTest ones.
+- The guard Issue is filed, and someone builds it.
+- In a folder that isn't a git repo, file-issue's commit fails after the ticket is created (loud). The operator runs `git init` first.
+
+### Sync
+
+Safe now: setup isn't part of any run, so nothing mid-run can break. The host takes it at merge; containers at their next sync or rebuild.
