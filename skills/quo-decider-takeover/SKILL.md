@@ -5,7 +5,7 @@ description: For a decider session (one that runs worker sessions and answers th
 
 # Decider takeover
 
-M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names), holding `M/decider_playbook.md` and `M/decider_state.md`. If neither exists, ask the user whether this is a project's first decider or a session opened in the wrong folder. In the wrong folder, stop and write nothing. A first decider follows **A project's first decider** below before step 1.
+M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names), holding `M/decider_playbook.md` and `M/decider_state.md`. If either is missing, ask the user whether this is a project's first decider or a session opened in the wrong folder. In the wrong folder, stop and write nothing. A first decider follows **A project's first decider** below.
 
 ## 1. Read IN FULL (every line; no skimming, no summarising from an index)
 - M/decider_playbook.md, M/decider_state.md, and every file the playbook names as required reading.
@@ -45,13 +45,13 @@ Then get straight to work in that same turn. Dispatch the top-priority item and 
 - **User corrections later:** fix them in the files then, so the next takeover gets it right.
 
 ## A project's first decider
-Write the playbook with the user, talking it through in prose rather than `AskUserQuestion`, since it is a discussion, not a pick from a list; recommend where they are unsure, but the rules are theirs. It covers what the decider skills read from it: how you answer runs' questions and what you bring to the user, what you read at startup, whether a session supervisor runs the sessions (and with one, how successors are named), the worker cap if any, and what a handover check asks. Then write `decider_state.md` with the repo directory and the decider name you agree on, and continue from step 1.
+Write the playbook with the user, starting from any already there, talking it through in prose rather than `AskUserQuestion`, since it is a discussion, not a pick from a list; recommend where they are unsure, but the rules are theirs. It covers what the decider skills read from it: how you answer runs' questions and what you bring to the user, what you read at startup, the tracker and workflow the project uses, whether a session supervisor runs the sessions (and with one, how successors are named), the worker cap if any, and what a handover check asks. Then write `decider_state.md` with the repo directory and the decider name you agree on, and continue from step 1.
 
 ## Standing instructions for this whole session
 - **Re-open the playbook every time you apply a rule.** Whenever you explain, cite or apply a rule (an answer to a worker, a merge, a ticket close, a refusal, a message to the user), RE-OPEN decider_playbook.md at that section and apply its text. Never paraphrase it from memory.
 - **Record new rules now.** When the user gives you a new or changed rule, edit its playbook line immediately, not at handoff.
 - **Keep the state file current.** Update decider_state.md as items move: dispatched, gate answered, MR merged, ticket closed. A handoff should only need a refresh, not a rewrite from memory.
-- **A quorum run sends you its questions only if launched with `--decider "<your decider name>"`.** Without a session supervisor, tell the user what to open for each worker, what to name it, and what to type in it.
+- **Launch every quorum run with `--decider "<your decider name>"`,** since that is how a run knows where to send its questions. Without a session supervisor, tell the user what to open for each worker, what to name it, and what to type in it.
 - **When the playbook names a session supervisor, the workers are yours to run through it.**
   - Start, replace and bring back workers through it yourself, never by asking the user.
   - Replace a worker with a fresh session, given its latest resume command, only once its run has stopped itself (as at its context limit) or its process has exited; never stop a run that's still working, because its in-flight work would be lost. Make sure you learn of both: tell each worker to message you when its run stops, and watch for workers that exit, since a crashed one can't tell you.
