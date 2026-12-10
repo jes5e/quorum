@@ -715,7 +715,7 @@ After each Epic, the run executes the full test suite and one fresh review of th
 - Text the operator types answers a pending question; the first answer wins, and a later reply to the same question is ignored.
 - A failed send, or a decider found gone when its idle notice arrives with the question unanswered, falls back to asking the operator.
 - A decider can hand its runs to another session by message, so a decider handoff needs no session renaming (b.mm2).
-- The decider session itself is carried across sessions by `/quo-decider-handoff`, `/quo-decider-takeover`, `/quo-decider-shutdown`, and `/quo-decider-resume`, with or without a session supervisor that starts and ends sessions for it.
+- The decider session itself is carried across sessions by `/quo-decider-handoff`, `/quo-decider-takeover`, `/quo-decider-shutdown`, and `/quo-decider-resume`, with or without a session supervisor that starts and ends sessions for it; `/quo-decider-takeover` also starts a project's first decider, writing its playbook with the user.
 - Validation: a real run in a code repo with the operator's decider session.
 
 **Out of scope.** A worker running as the decider's subagent (the spike showed it losing lanes on a decider restart); `/quo-plan-from-specs`, `/quo-setup`, and the solo spec writers.

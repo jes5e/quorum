@@ -25,10 +25,10 @@ from conftest import REPO_ROOT, read, shipped_artifacts
 CAPS = {
     "CLAUDE.md": 4836,
     "skills/quo-breakdown-epic/SKILL.md": 3205,
-    "skills/quo-decider-handoff/SKILL.md": 1523,
-    "skills/quo-decider-resume/SKILL.md": 263,
+    "skills/quo-decider-handoff/SKILL.md": 1519,
+    "skills/quo-decider-resume/SKILL.md": 265,
     "skills/quo-decider-shutdown/SKILL.md": 300,
-    "skills/quo-decider-takeover/SKILL.md": 1176,
+    "skills/quo-decider-takeover/SKILL.md": 1380,
     "skills/quo-decider-takeover/references/agent-director.md": 262,
     "skills/quo-doc-writer-review/SKILL.md": 2587,
     "skills/quo-engineer-review/SKILL.md": 5454,

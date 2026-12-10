@@ -8,7 +8,7 @@ description: For a departing decider session (one that runs worker sessions and 
 M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names). The project's own files there:
 - `M/decider_playbook.md`: stable rules for this project's decider, including its cold-check questions and any extra files it names.
 - `M/decider_state.md`: live state (what we're working on and why, the plan, priorities, workers, open questions, pending cleanup). The playbook says which tracker and workflow the project uses (if any); this skill assumes none.
-If either is missing, stop and tell the user; this skill assumes the project was set up for a decider.
+If either is missing, stop and tell the user; a project's first decider starts with `/quo-decider-takeover`.
 
 Throughout: keep messages to the user short and plain. Bulk work goes to background subagents: read-only, one simple command per Bash call, no searches from the filesystem root, home or the folder holding all the repos, and a stop to report before any step that may prompt, since a background prompt waits unseen. Never delete anything during the handoff; list pending deletions in the state file instead.
 

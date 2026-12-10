@@ -1,11 +1,11 @@
 ---
 name: quo-decider-takeover
-description: For a new decider session (one that runs worker sessions and answers their questions) taking over from a previous one. Reads the playbook and state in full, takes over the workers, re-verifies in-flight work, and confirms its understanding.
+description: For a decider session (one that runs worker sessions and answers their questions) taking over from a previous one, or starting a project's first decider. Reads the playbook and state in full (for a first decider, writes them with the user first), takes over the workers, re-verifies in-flight work, and confirms its understanding.
 ---
 
 # Decider takeover
 
-M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names). Required files: `M/decider_playbook.md` and `M/decider_state.md`. If either is missing, you're probably in the wrong repo directory. Tell the user which directory the decider must run from (the old decider's state file names it).
+M = this session's memory folder (in Claude Code, the auto-memory directory the system prompt names), holding `M/decider_playbook.md` and `M/decider_state.md`. If neither exists, ask the user whether this is a project's first decider or a session opened in the wrong folder. In the wrong folder, stop and write nothing. A first decider follows **A project's first decider** below before step 1.
 
 ## 1. Read IN FULL (every line; no skimming, no summarising from an index)
 - M/decider_playbook.md, M/decider_state.md, and every file the playbook names as required reading.
@@ -44,14 +44,18 @@ Then get straight to work in that same turn. Dispatch the top-priority item and 
 - **The end:** its `Handover complete` ends the handover. Give the user the summary path it carries, if any.
 - **User corrections later:** fix them in the files then, so the next takeover gets it right.
 
+## A project's first decider
+Write the playbook with the user, talking it through in prose rather than `AskUserQuestion`, since it is a discussion, not a pick from a list; recommend where they are unsure, but the rules are theirs. It covers what the decider skills read from it: how you answer runs' questions and what you bring to the user, what you read at startup, whether a session supervisor runs the sessions (and with one, how successors are named), the worker cap if any, and what a handover check asks. Then write `decider_state.md` with the repo directory and the decider name you agree on, and continue from step 1.
+
 ## Standing instructions for this whole session
 - **Re-open the playbook every time you apply a rule.** Whenever you explain, cite or apply a rule (an answer to a worker, a merge, a ticket close, a refusal, a message to the user), RE-OPEN decider_playbook.md at that section and apply its text. Never paraphrase it from memory.
 - **Record new rules now.** When the user gives you a new or changed rule, edit its playbook line immediately, not at handoff.
 - **Keep the state file current.** Update decider_state.md as items move: dispatched, gate answered, MR merged, ticket closed. A handoff should only need a refresh, not a rewrite from memory.
+- **A quorum run sends you its questions only if launched with `--decider "<your decider name>"`.** Without a session supervisor, tell the user what to open for each worker, what to name it, and what to type in it.
 - **When the playbook names a session supervisor, the workers are yours to run through it.**
   - Start, replace and bring back workers through it yourself, never by asking the user.
   - Replace a worker with a fresh session, given its latest resume command, only once its run has stopped itself (as at its context limit) or its process has exited; never stop a run that's still working, because its in-flight work would be lost. Make sure you learn of both: tell each worker to message you when its run stops, and watch for workers that exit, since a crashed one can't tell you.
   - Keep to the playbook's worker cap, if it sets one: every unfinished worker counts, a replacement takes its predecessor's place, and work beyond the cap waits.
   - Keep each worker's supervisor id, worktree, item and latest resume command in the state file, so you can bring it back without your memory.
   - `/quo-decider-shutdown` stops everything for a restart, and `/quo-decider-resume` brings it back.
-- **Hand off at ~75% context.** When your own context reading reaches about 75% (quorum's gauge, read as for the workers in `/quo-decider-handoff`), or when the user asks, run `/quo-decider-handoff`. If it isn't listed, read `<this skill's base directory>/../quo-decider-handoff/SKILL.md` and follow it.
+- **Hand off at ~75% context.** When your own context reading reaches about 75% (quorum's gauge, read as for the workers in `/quo-decider-handoff`), or when the user asks, run `/quo-decider-handoff`; if it isn't listed, read `<this skill's base directory>/../quo-decider-handoff/SKILL.md` and follow it. Check that you get a reading now; if not, tell the user you'll hand off when they ask, and that `/quo-setup --configure-gauge-producer` installs the gauge for later sessions.

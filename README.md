@@ -212,11 +212,17 @@ A decider that runs for days outlives any one session. Four skills carry it over
 | Skill | When | What it does |
 |---|---|---|
 | `/quo-decider-handoff` | the decider's context is about 75% full, or you ask | Refreshes the decider's files, has a fresh agent prove they are enough, starts or has you start the successor, checks it, and tells the workers. |
-| `/quo-decider-takeover` | first thing in the successor | Reads the files, takes over the workers, and reports back to you and the old decider. |
+| `/quo-decider-takeover` | first thing in the successor, or in a project's first decider | Reads the files (for a first decider, writes them with you first), takes over the workers, and reports back to you and the old decider. |
 | `/quo-decider-shutdown` | before you stop everything for a restart | Brings every worker to a clean stop and records how to resume each. |
 | `/quo-decider-resume` | first thing after the restart | Brings the workers back. |
 
-The decider keeps two files in its session's memory folder (Claude Code's auto-memory directory for the repo): `decider_playbook.md`, the stable rules you give it, and `decider_state.md`, the live state it keeps current. Write the playbook before the first takeover: how the decider answers questions, what it brings to you, the files it must read, and any questions a handover check should ask. If the playbook names a session supervisor, a tool that starts and ends Claude sessions, the decider starts, replaces and ends sessions itself, including its own successor; without one, the handoff asks you to rename the old session and open the new one. The skills carry a short guide for one supervisor, [agent-director](https://github.com/gabemahoney/agent-director).
+The decider keeps two files in its session's memory folder (Claude Code's auto-memory directory for the repo): `decider_playbook.md`, the stable rules you give it, and `decider_state.md`, the live state it keeps current.
+
+**Starting a project's first decider.** Open a Claude Code session in the repo, name it with `/rename`, and run `/quo-decider-takeover`. Finding no files, it asks whether this is a new decider, talks the playbook through with you (how it answers questions and what it brings to you, the files it reads at startup, any session supervisor, the worker cap, and what a handover check asks), and writes both files. To start a worker, it tells you what to open and what to type, such as `/quo-execute b.abc --decider "my decider"`. It hands off at about 75% context when it can read the [context-usage gauge](#long-runs-and-the-context-guard), and otherwise tells you so and hands off when you ask. At handoff it asks you to rename the old session and open the new one.
+
+#### With a session supervisor (optional)
+
+A session supervisor is a tool that starts and ends Claude Code sessions. When the playbook names one, the decider starts, replaces and ends its workers itself, and at handoff starts its successor and ends itself, so neither waits on you. The skills carry a short guide for one, [agent-director](https://github.com/gabemahoney/agent-director). Name it in the playbook with a line such as `Session supervisor: agent-director`, along with how successors are named.
 
 ## Recommended session settings
 
