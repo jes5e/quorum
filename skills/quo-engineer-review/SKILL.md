@@ -44,8 +44,7 @@ The standard checks in the steps below are a guaranteed floor — they always ru
 
 ### Step 1: Run Linter
 
-If the project has linters/formatters configured (ruff, black, eslint, etc.), run them:
-Note any linting issues that should be fixed.
+Run the `Lint` and `Format` commands from CLAUDE.md `## Build Commands` in check mode, never autofix, and note any issues that should be fixed.
 
 ### Step 2: Review Changed Files - Critical Eye
 
@@ -63,7 +62,7 @@ For each changed file, use Read to load it and check for issues across these cat
 - Unnecessary abstractions (YAGNI - You Aren't Gonna Need It)
 - Inconsistent patterns with the rest of the codebase
 
-#### 3. Security & Correctness (CRITICAL)
+#### 3. Security & Correctness
 
 Check for security vulnerabilities (apply with the language and stack of the project in mind — examples below are illustrative, not prescriptive):
 - Input validation: all user inputs should be validated using the language's standard validation/parsing (Pydantic in Python, zod / typescript-types in TS, serde/validator in Rust, encoding/json + manual checks in Go, etc.)
@@ -94,7 +93,7 @@ Check for security vulnerabilities (apply with the language and stack of the pro
 - Synchronous I/O in async functions
 - Missing cache invalidation
 
-#### 7. Cross-File / Cross-Call-Site Interactions (CRITICAL — often missed)
+#### 7. Cross-File / Cross-Call-Site Interactions
 
 These are the issues per-Task reviews structurally miss because reviewers typically only look at the diff. Extend the viewport deliberately:
 
@@ -104,7 +103,7 @@ These are the issues per-Task reviews structurally miss because reviewers typica
 - **Cumulative resource accounting**: if the diff adds acquires from a bounded resource (connection pool, semaphore, mutex, queue slot), model the aggregate behavior across all call sites — including call sites in *other* files not touched by this diff. Flag starvation scenarios and lifetime-mismatch interactions (e.g., short-lived API request handlers competing for a connection pool against a new long-lived background worker that holds connections across many requests — at steady state the long-lived consumer can starve the request path).
 - **Symmetric-change check**: if the diff adds a *new* resource (key, file, queue, pool entry, etc.), search for every code path that cleans up the sibling resource class and verify the new resource is handled symmetrically. Example: adding a new `cache:user:{id}:permissions` key class in the write path requires the cache-invalidation path, the user-deletion path, and any periodic-purge job to all DELETE this key class — otherwise stale-permissions data leaks past role changes.
 
-#### 8. Second-Order Effects (CRITICAL — required on every review)
+#### 8. Second-Order Effects (required on every review)
 
 **For each change in the diff, state what it newly exposes, weakens, or can now fail — not only whether it is correct.** Category #7 asks whether existing callers still hold; this category asks the forward question: granting that the change does what it intends, what *else* is now true that was not true before? A fix's consequence is often only visible once the fix has landed, so a reviewer who checks only correctness pushes that discovery into the next round.
 

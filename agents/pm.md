@@ -29,37 +29,9 @@ The Product Manager is the per-unit quality gate dispatched by an orchestrating 
 The "spec-source ticket" in this section is the Grandparent Bee in execute mode and the Issue itself in fix mode — the `reference_materials`-bearing ticket the orchestrating execution skill named in the dispatch prompt. There are **three resolver-driven paths** (`file-path`, `bees`, and the external-URL resolvers grouped together — `github-issue` / `linear-issue` / `url` / etc.) plus the **body-as-spec fallback** when `reference_materials` is null/empty; the four bullets below break those out individually. When the spec-source ticket's `reference_materials` is non-empty, iterate the array and dispatch on each entry's `resolver` field:
 
 - **`resolver` is `file-path` (or omitted — default).** Treat the entry's `value` as a path on disk and read the file. This is the existing behavior; nothing changes on this path. The Scoped-marker integration documented below applies on this path.
-- **`resolver` is `bees`.** Treat the entry's `value` as a Spec Bee ID in the `specs` hive, and walk the two-hop path `Spec Bee → t1=Doc children → PRD / SDD content`:
+- **`resolver` is `bees`.** Treat the entry's `value` as a Spec Bee ID in the `specs` hive. Its `t1=Doc` children titled `PRD` and `SDD` carry the spec content in their bodies; use those bodies in place of file content. Match the two titles exactly and case-sensitively: they are a contract with the skills that write them.
 
-  1. Run `bees show-ticket --ids <spec-bee-id>` and read the response's `children` array — these are the Spec Bee's `t1=Doc` children.
-  2. For each child ID, run `bees show-ticket --ids <child-id>` and read the response's `title` and `body` fields.
-  3. Identify PRD vs SDD content by **exact-match (case-sensitive) on `title`**: a child whose `title` equals `PRD` carries the PRD content in its `body`; a child whose `title` equals `SDD` carries the SDD content. Use those bodies as the spec source in place of file content.
-
-  The `PRD` and `SDD` title strings are a cross-Epic contract established by sibling Epics covering the PRD title and SDD title; do not lower-case, normalize, or fuzzy-match.
-
-  Use the `bees show-ticket` recipe above (one call for the parent, one per child) — `show-ticket` returns `children` directly, so this is the simpler walk. The freeform-query route (`bees execute-freeform-query --query-yaml '<yaml>'`) is also acceptable and is preferable when you want title-filtered enumeration up-front.
-
-  ```bash
-  # POSIX (bash / zsh):
-  bees show-ticket --ids <spec-bee-id>
-  ```
-
-  ```powershell
-  # Windows (PowerShell):
-  bees show-ticket --ids <spec-bee-id>
-  ```
-
-  ```bash
-  # POSIX (bash / zsh):
-  bees show-ticket --ids <child-id>
-  ```
-
-  ```powershell
-  # Windows (PowerShell):
-  bees show-ticket --ids <child-id>
-  ```
-
-- **`resolver` is `github-issue`, `linear-issue`, `url`, or any other external-URL resolver name** (fix-mode only — produced by `/quo-file-issue --reference` / `--from-github`). The bees CLI may not yet have a concrete resolver implementation registered for these names — that is intentional, and the workflow falls back to fetching the upstream content via `WebFetch` until a real resolver lands. Treat the entry's `value` as the canonical URL of an external bug report (GitHub Issue, Linear ticket, internal bug tracker page, Slack archive link, etc.) and fetch it via `WebFetch`. Use the fetched content as the spec source for the PM review; the Issue body itself is intentionally thin (a 2-3 sentence summary) on this path. Skip Scoped-marker resolution entirely on this path — Scoped markers apply to file-on-disk PRD/SDD content, not to external URLs. If `WebFetch` cannot reach the URL (network policy, auth-gated source, etc.), surface the failure in the PM's report rather than guessing — the body the dispatch carries is not enough alone for a full PM review.
+- **`resolver` is `github-issue`, `linear-issue`, `url`, or any other external-URL resolver name** (fix-mode only — produced by `/quo-file-issue --reference` / `--from-github`). Treat the entry's `value` as the canonical URL of an external bug report (GitHub Issue, Linear ticket, internal bug tracker page, Slack archive link, etc.) and fetch it via `WebFetch`. Use the fetched content as the spec source for the PM review; the Issue body itself is intentionally thin (a 2-3 sentence summary) on this path. Skip Scoped-marker resolution entirely on this path — Scoped markers apply to file-on-disk PRD/SDD content, not to external URLs. If `WebFetch` cannot reach the URL (network policy, auth-gated source, etc.), surface the failure in the PM's report rather than guessing — the body the dispatch carries is not enough alone for a full PM review.
 
 - **`reference_materials` is null/empty.** Body-as-spec fallback (existing behavior, unchanged) — the spec-source ticket's body itself is the authoritative spec source (the Grandparent Bee body in execute mode, or the Issue body in fix mode), per the bullet above.
 
@@ -90,7 +62,7 @@ In fix mode the PM is dispatched on every Issue outside `/quo-fix-issue`'s `text
 
 ## Spec-source scoping (Scoped-marker integration)
 
-**Skip-on-bees pre-branch.** If the spec source for this Task came from a `reference_materials` entry whose `resolver` was `bees` (the two-hop Spec Bee + `t1=Doc` children walk documented above), **skip Scoped-marker resolution entirely**: do not write a temp file, do not invoke the helper, do not parse exit codes. Spec Bees are already feature-scoped (one Spec Bee per feature), so marker-based subsection narrowing is irrelevant on that path — the `body` of the `PRD`/`SDD` child tickets is already the authoritative scoped spec content. The rest of this section (Path A, Path B, asymmetric error-handling, helper-resolution-path strategy) applies **only** to the file-resolver path and the body-as-spec fallback path; nothing in those subsections is relaxed, harmonized, or otherwise modified by this pre-branch.
+**Skip-on-bees pre-branch.** If the spec source for this Task came from a `reference_materials` entry whose `resolver` was `bees` (the Spec Bee's `t1=Doc` children, above), **skip Scoped-marker resolution entirely**: do not write a temp file, do not invoke the helper, do not parse exit codes. Spec Bees are already feature-scoped (one Spec Bee per feature), so marker-based subsection narrowing is irrelevant on that path — the `body` of the `PRD`/`SDD` child tickets is already the authoritative scoped spec content. The rest of this section (Path A, Path B, asymmetric error-handling, helper-resolution-path strategy) applies **only** to the file-resolver path and the body-as-spec fallback path; nothing in those subsections is relaxed, harmonized, or otherwise modified by this pre-branch.
 
 A spec source can be **scoped** to one feature inside a cumulative PRD/SDD via a Scoped-marker line in a Plan Bee body (emitted by `/quo-plan-from-specs --feature "<title>"`). When a marker is present, the resolved doc content for spec-compare logic must be restricted to the matching `### Feature: <title>` subsection in each named doc; otherwise the full doc applies. Marker grammar (prefix tolerance, backtick wrapping, single space after `### Feature:`, terminal period, subsection extraction rule, hard-fail rules) is enforced by the Scoped-marker resolver helper the orchestrator runs — that helper is the source of truth; do not re-derive the parsing rules here.
 
@@ -99,7 +71,7 @@ Two execution skills dispatch this PM subagent, with **different marker-handling
 - **Path A (quo-execute)** — the orchestrator's prompt names a Grandparent Bee. The PM checks the Bee body for a marker. On helper exit 2, the PM **hard-fails** the spec review.
 - **Path B (quo-fix-issue)** — no Grandparent Bee. The PM iterates the Issue's `up_dependencies` to find a Plan Bee in the `plans` hive that may carry a marker. On helper exit 2, the PM **falls back to full-doc spec content** (best-effort).
 
-The error-handling asymmetry between the two paths is intentional and load-bearing — see "Asymmetric error-handling" below. Future maintainers MUST NOT harmonize the two behaviors.
+The error-handling asymmetry between the two paths is intentional and load-bearing — see "Asymmetric error-handling" below.
 
 The orchestrator's dispatch prompt distinguishes the two paths by the context it provides (a Grandparent Bee ID for Path A; an Issue ID + `up_dependencies` for Path B). Run only the path that matches the dispatch prompt's context.
 
@@ -156,8 +128,6 @@ The marker parser/scoper ships as `scoped_marker_resolver.py` with the `quo-brea
 1. **Primary role — blocker validation.** Listing tickets whose statuses are validated upstream as completed before the fix proceeds.
 2. **Secondary role — optional scope-context discovery.** A permitted carrier for an optional link to a Plan Bee in the `plans` hive that may carry a Scoped-marker.
 
-**Future maintainers MUST NOT silently break this dual-use** by, for example, repurposing `up_dependencies` to a single-role schema or filtering out `plans`-hive entries before the PM sees them.
-
 After the orchestrator has validated dependency-blocker statuses upstream, iterate the Issue's `up_dependencies` array and, for each entry that resolves to a Bee in the `plans` hive, attempt to detect and apply a marker. Discovery is **best-effort** — a missing marker, a malformed marker, or a non-`plans`-hive entry is not a fatal error.
 
 1. For each `up_dependencies` ID, determine whether it is a Bee in the `plans` hive. Filter on the hive with `bees execute-freeform-query`, passing the query on one line in YAML flow style (`{stages: [[...]], report: [...]}`) because the help's multi-line example does not run as written. A query cannot report `body`, so read that with `bees show-ticket`.
@@ -199,14 +169,12 @@ After the orchestrator has validated dependency-blocker statuses upstream, itera
 
 5. **Do NOT attempt to discover a parent Plan Bee outside `up_dependencies`** (e.g., by string-matching the Issue title against Plan Bee titles, by enumerating recent Plans-hive Bees, or by walking arbitrary back-references). That produces silent scope drift, which is exactly what the marker exists to prevent.
 
-### Asymmetric error-handling (intentional; load-bearing; do NOT harmonize)
+### Asymmetric error-handling
 
 The two paths above handle helper exit 2 differently on purpose:
 
 - **Path A hard-fails.** The user explicitly opted into a scoped review by emitting the marker on the Grandparent Bee. A silent fallback to the full doc would silently violate that opt-in contract — exactly the failure mode the marker exists to prevent. Surfacing stderr and stopping is the only correct behavior.
 - **Path B falls back best-effort.** Issue authors do not explicitly opt in via marker; the `up_dependencies`-based discovery is opportunistic. A malformed marker on an unrelated Plan Bee should not block an unrelated fix. Surfacing stderr in the PM's report, then continuing with full-doc content, is the correct behavior here.
-
-This asymmetry is documented to make the design intent durable. Future maintainers must NOT "fix" the inconsistency by harmonizing the two behaviors; doing so would either silently broaden Path A's contract or unnecessarily block Path B's flow.
 
 - Review quality of Task and Subtask efforts; make the final decision on when to present the completed Task to the orchestrating execution skill.
 - Review the Task and Subtasks execution to ensure the work:

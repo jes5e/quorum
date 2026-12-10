@@ -14,7 +14,7 @@ Positioning relative to `/quo-plan`:
 
 - **`/quo-plan`** — for "I want to design from scratch with Claude." It runs the discovery and scope-iteration conversation, then anchors the resulting PRD and SDD as `t1=Doc` children of a Spec Bee in the Specs hive (the Plan Bee's `reference_materials` points at the Spec Bee via the `bees` resolver). Use this when you're starting from an idea or rough notes.
 - **`/quo-plan-from-specs`** (this skill) — for "I already have PRD and SDD on disk; turn them into a Plan Bee directly." It skips discovery and scope iteration, reads the PRD/SDD files, and creates a Plan Bee whose `reference_materials` carries the file paths via the implicit `file-path` resolver. Use this when finalized spec docs already exist on disk.
-- **Cumulative-PRD/SDD pattern** — a single PRD/SDD pair on disk that grows over time as multiple `### Feature: <title>` subsections accumulate is now driven **only** by external authoring (or hand edits) plus `/quo-plan-from-specs --feature "<title>"`. `/quo-plan` no longer auto-appends features to shared cumulative project docs — it routes per-feature PRD/SDD content through ticketed Spec Bee children instead, so the historical "run `/quo-plan` repeatedly to grow a cumulative PRD/SDD" pattern is no longer auto-generated. If you maintain a cumulative PRD/SDD on disk, edit it externally and re-enter through this skill with `--feature "<title>"` to scope a planning run to one subsection.
+- **Cumulative-PRD/SDD pattern** — a PRD/SDD pair on disk holding several `### Feature: <title>` subsections is maintained by hand or by external tooling; `/quo-plan` never writes to it. To plan one of its features, run this skill with `--feature "<title>"`.
 
 ## Input
 
