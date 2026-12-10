@@ -118,3 +118,4 @@ This is the round-1 nit that Worker 2 declined, after a fresh agent passed the f
 
 Declined: setup's closing "Anything else?" stalling an unattended session. It's loud (the worker asks its decider), no run shows a cost, and ecs's CLAUDE.md covers it.
 
+**Follow-up merged (2026-12-09):** 4ed6289 (+3), then 6081153 cut both sentences on the canonical line (net −16, operator kept the cut). Setup cap 9,526. Full test 668 on main (overseer). ecs told to drop its --allowed-resolvers and git-status CLAUDE.md lines after --refresh-skills.
