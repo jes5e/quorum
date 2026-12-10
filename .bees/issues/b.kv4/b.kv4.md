@@ -2,10 +2,11 @@
 id: b.kv4
 type: bee
 title: 'Decider takeover starts a project''s first decider: playbook written with the user, guidance with or without a session supervisor, README section on agent-director'
-status: open
-created_at: '2026-12-09T20:06:16.935410'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-09T20:06:16.935410'
+status: done
+schema_version: '0.1'
 guid: kv4ogqw9jbdmp89fvv9kd8454fodz7x8
 ---
 
@@ -59,3 +60,52 @@ There's no way to start a project's first decider. `/quo-decider-takeover` requi
 
 The operator's next project: the new C++ project, or a fresh decider in an existing one, with and without agent-director.
 
+## Closed (2026-12-09)
+
+Merged by fast-forward from `67c8822` to `c6eba16`, after a rebase. The operator gave "ok" at Checkpoint 1 and "ok" to merge. The work was Worker 3's; its checkpoints are `~/.quorum-overseer/bkv4-checkpoint-1.md` (the design) and `-2.md`. There were four cold rounds: rounds 1–3 each had a behavior finding, and round 4 had none. Full test passes on `main` (668), run by the overseer, who also read the full diff.
+
+**Net shipped: +202 words.** Takeover went 1,176 → 1,380, resume +2, handoff −4. README +138, SDD +50, PRD +13.
+
+### What landed
+
+- **First start.** Takeover's preamble: if either file is missing, ask whether this is a project's first decider or the wrong folder. In the wrong folder, stop and write nothing.
+- **`## A project's first decider`.** Starting from any file already there, it writes the playbook with the user in prose. The playbook covers:
+  - how runs' questions are answered and what goes to the user;
+  - what the decider reads at startup;
+  - the tracker and workflow;
+  - the supervisor and successor naming;
+  - the worker cap;
+  - the handover check.
+
+  It then writes a state file with the repo directory and the decider name, and continues from step 1.
+- **Standing instructions:**
+  - launch every quorum run with `--decider "<your decider name>"`;
+  - "the workers are yours to run": through the supervisor when the playbook names one, otherwise tell the user what to open, name and type;
+  - at takeover, check that the gauge read isn't `missing` or `stale`; if it is, hand off when the user asks, and point to `/quo-setup --configure-gauge-producer`.
+- **Resume step 3** has the supervisor split in its lead. **Handoff's** missing-files stop points to takeover.
+- **README:** "Starting a project's first decider" and an optional "With a session supervisor" subsection (agent-director). No container specifics.
+
+### Declined
+
+- supervisor detection (the conversation settles it);
+- a one-file-missing clause, later covered by "either missing";
+- a playbook template;
+- a separate first-start check;
+- `/rename` in skill text;
+- live_edit's autocompact-window fact;
+- test changes (no new contract strings);
+- a gauge `missing` race in a freshly supervised session (predicted).
+
+### Watch
+
+- **The first first-start:** the operator's C++ project or a new store.
+  - The conversation happens in prose.
+  - Both files are written.
+  - Workers get `--decider`.
+  - Without a supervisor, the user is told what to open, name and type.
+  - With a supervisor, a successor is named by the playbook's rule.
+- **The gauge check** on deciders running without the gauge.
+
+### Sync
+
+Safe now: no manifest, gate or run-state change.
