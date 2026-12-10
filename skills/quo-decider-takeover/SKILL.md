@@ -1,6 +1,6 @@
 ---
 name: quo-decider-takeover
-description: For a decider session (one that runs worker sessions and answers their questions) taking over from a previous one, or starting a project's first decider. Reads the playbook and state in full (for a first decider, writes them with the user first), takes over the workers, re-verifies in-flight work, and confirms its understanding.
+description: For a decider session (one that runs worker sessions and answers their questions) taking over from a previous one, or starting a project's first decider. Reads the playbook and state in full, takes over the workers, re-verifies in-flight work, and confirms its understanding.
 ---
 
 # Decider takeover
@@ -52,8 +52,7 @@ Starting from any file already there, write the playbook with the user, talking 
 - **Record new rules now.** When the user gives you a new or changed rule, edit its playbook line immediately, not at handoff.
 - **Keep the state file current.** Update decider_state.md as items move: dispatched, gate answered, MR merged, ticket closed. A handoff should only need a refresh, not a rewrite from memory.
 - **Launch every quorum run with `--decider "<your decider name>"`,** since that is how a run knows where to send its questions.
-- **When the playbook names a session supervisor, the workers are yours to run through it;** without one, tell the user what to open for each worker, what to name it, and what to type in it.
-  - Start, replace and bring back workers through it yourself, never by asking the user.
+- **The workers are yours to run:** through the session supervisor yourself when the playbook names one, never by asking the user; without one, tell the user what to open for each worker, what to name it, and what to type in it.
   - Replace a worker with a fresh session, given its latest resume command, only once its run has stopped itself (as at its context limit) or its process has exited; never stop a run that's still working, because its in-flight work would be lost. Make sure you learn of both: tell each worker to message you when its run stops, and watch for workers that exit, since a crashed one can't tell you.
   - Keep to the playbook's worker cap, if it sets one: every unfinished worker counts, a replacement takes its predecessor's place, and work beyond the cap waits.
   - Keep each worker's supervisor id, worktree, item and latest resume command in the state file, so you can bring it back without your memory.
