@@ -24,7 +24,7 @@ Re-registering an existing hive on a new machine must not modify the hive's iden
 
 ## Impact
 
-Correctness. `allowed_resolvers` governs which `reference_materials` resolvers a hive accepts; losing it can make Plan Bees that reference Spec Bees via the `bees` resolver fail validation on the affected checkout, and the loss is invisible unless someone reads the marker diff. Every worktree-based parallel run hits this path.
+Correctness. `allowed_resolvers` governs which `reference_materials` resolvers a hive accepts. Losing it only loosens the restriction: the project's own rule goes unenforced in that checkout, and the committed marker churns. (Corrected 2026-12-09: this paragraph first said Plan Bees could fail validation, but Plan Bees live in the plans hive, which carries no restriction.) The loss is invisible unless someone reads the marker diff or the registration. Every worktree-based parallel run hits this path.
 
 ## Suggested fix
 

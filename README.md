@@ -222,7 +222,7 @@ The decider keeps two files in its session's memory folder (Claude Code's auto-m
 
 #### With a session supervisor (optional)
 
-A session supervisor is a tool that starts and ends Claude Code sessions. When the playbook names one, the decider starts, replaces and ends its workers itself, and at handoff starts its successor and ends itself, so neither waits on you. The skills carry a short guide for one, [agent-director](https://github.com/gabemahoney/agent-director). Name it in the playbook with a line such as `Session supervisor: agent-director`, along with how successors are named.
+A session supervisor is a tool that starts and ends Claude Code sessions. When the playbook names one, the decider starts, replaces and ends its workers itself, and at handoff starts its successor and ends itself, so neither waits on you. The skills carry a short guide for one, [agent-director](https://github.com/gabemahoney/agent-director). Name it in the playbook with a line such as `Session supervisor: agent-director`, along with how successors are named. Start the first decider as a plain session; its first handoff starts the successor through the supervisor.
 
 ## Recommended session settings
 
