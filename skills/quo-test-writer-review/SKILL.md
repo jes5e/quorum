@@ -82,8 +82,8 @@ The "input never arrives" row is the one most commonly missing — tests usually
 - Shared mutable state between tests (causes flakiness)
 - Tests that depend on execution order
 
-#### 4. Bloat & Redundancy (HIGH PRIORITY)
-This is one of the most common and damaging issues in test suites. Be aggressive here.
+#### 4. Bloat & Redundancy
+This is one of the most common and damaging issues in test suites.
 - **Parameterization opportunities**: Multiple test functions that run the same logic with different inputs — these should be collapsed into a single parameterized test (`@pytest.mark.parametrize`, `test.each`, etc.). Even 2-3 near-identical tests are a candidate.
 - **Duplicate coverage**: Tests that assert the same behavior already covered elsewhere — find and flag them specifically
 - **Copy-paste tests**: Blocks of nearly identical setup/assertion code repeated across tests — extract shared fixtures or helpers

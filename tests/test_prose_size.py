@@ -48,7 +48,7 @@ CAPS = {
     "skills/quo-setup/SKILL.md": 9008,
     "skills/quo-spec-review/SKILL.md": 845,
     "skills/quo-status/SKILL.md": 728,
-    "skills/quo-test-writer-review/SKILL.md": 2764,
+    "skills/quo-test-writer-review/SKILL.md": 2759,
     "skills/quo-write-prd/SKILL.md": 962,
     "skills/quo-write-sdd/SKILL.md": 1133,
     "agents/analyst.md": 5031,
