@@ -26,6 +26,8 @@ The doc paths are the `Customer-facing docs`, `Internal architecture docs (SDD)`
 
 **The customer-text test:** customer text is text written for a user, an operator, or an API caller to read, wherever it lives. It says only what its reader must do or plan around in normal use, not known bugs or unfinished features, in terms they can act on without the source, and omits nothing they need to act; a changelog entry says what changed for them. A customer-text standard in the project's doc writing guide governs, stricter or looser.
 
+**Size limits** prompt a review for bloat, never a budget to fit, whatever the guide says: needed text is not bloat, so it is never cut or compressed to fit; the remedy is a higher limit, or a split page when size hurts reading.
+
 ## Where each fact lives
 
 | Kind of fact | Lives in |
