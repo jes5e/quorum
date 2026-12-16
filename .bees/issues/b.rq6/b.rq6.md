@@ -2,10 +2,11 @@
 id: b.rq6
 type: bee
 title: 'agent-director reference: from 0.19, pass --delivery typed on every Claude spawn, reuse and resume; drop the per-verb-help note'
-status: open
-created_at: '2026-12-15T23:11:36.469098'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-15T23:11:36.469098'
+status: done
+schema_version: '0.1'
 guid: rq6qu2p6oovkhcv8tpy4zzgpa3kkedh6
 ---
 
@@ -35,3 +36,12 @@ Because the fact is conditioned on the version, a decider still on 0.18.8 skips 
 - Check `tests/test_decider_skills.py` (it pins every bundled path) and the reference's cap.
 - About +30 words. One cold review under the exit rule. No design checkpoint (operator approved): draft, review, then Checkpoint 1 with the usual post-change report.
 
+## Closed (2026-12-16)
+
+Merged by fast-forward from 62025f7 to 6a3a7b4, with the operator's "yes" (relayed by Quorum Overseer 9, who accepted Checkpoint 1). The work was Worker 1's. One cold round: one wording/procedure finding (a header pointer to per-verb `--help` with no version attached), applied by cutting it. Role-plays (a) a 0.19 successor spawn, (b) a 0.18.8 decider, (c) a 0.19 resume of a pre-0.19 row all traced correct. Full test passes on main (680), run by the overseer (Quorum Overseer 10), who also read the diff.
+
+**Net shipped: +29 words** in `skills/quo-decider-takeover/references/agent-director.md` (cap 262 -> 291).
+
+**Sync:** safe now. The fact is conditioned on the version, so a decider still on 0.18.8 skips it; no manifest, gate or run-state change. Every decider session re-reads the reference.
+
+**Watch:** the first spawn, reuse and resume after the 0.19 upgrade: every one carries `--delivery typed`, and a resume sent by key starting with `/` goes through.
