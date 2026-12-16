@@ -1,7 +1,8 @@
 # agent-director
 
-For a decider whose playbook names agent-director as its supervisor. Its flags are in `docs/cli-reference.md` of https://github.com/gabemahoney/agent-director (the doc spells flags with `_`; the command line takes `-`); per-verb `--help` lists none yet. Delete a fact here once agent-director's help carries it.
+For a decider whose playbook names agent-director as its supervisor. Its flags are in `docs/cli-reference.md` of https://github.com/gabemahoney/agent-director (the doc spells flags with `_`; the command line takes `-`). Delete a fact here once agent-director's help carries it.
 
+- **Delivery, from agent-director 0.19:** pass `--delivery typed` on every Claude spawn, reuse and resume, including rows made before 0.19; not `busy_send`, which refuses a keyed send starting with `/` to a busy session.
 - **First prompt and names:** `spawn` takes the first prompt as its last argument, after `--`; agent flags go after `--` too, before it. `-- --name <name>` gives a Claude session a fixed messaging name that survives `resume`. Without it, the `ListAgents` name comes from the folder: sessions in one folder share it, and it changes on every replace and resume.
 - **Replacing a worker, and checking any launch:** `spawn --instance-id <id> --reuse-finished … -- "<resume command>"`, once the row reads `ended` or `missing`. A launch, fresh or reused, can die before its first hook, leaving no session and no pane to read, and a row nobody reads stays `pending`. So after every spawn, read the row with `status` (a read reconciles it) until it leaves `pending`, as a healthy launch does within seconds; replace a `missing` one as above.
 - **Pausing:** `pause` works only on a row reading `waiting`. It leaves the row `ended`, the conversation kept for `resume`.
