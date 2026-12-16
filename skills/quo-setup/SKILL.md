@@ -194,7 +194,7 @@ If option 2: continue with the existing slow path starting at *Resolve bundled h
 
 ### Someone else's project
 
-Ask first on a slow-path run, unless CLAUDE.md already carries quorum's keys or `<repo>-quorum/quorum.md` exists beside the repo's main working tree: `AskUserQuestion`, "Does this project use quorum, or is it someone else's project that quorum should work on without changing how it is run?", options **This project uses quorum**, which continues setup as written below, and **Someone else's project**. For someone else's project, or when that `quorum.md` already exists, follow `<this skill's base directory>/references/someone-elses-project.md` where it replaces the steps below.
+Ask first on a slow-path run, unless CLAUDE.md already carries quorum's keys or `<repo>-quorum/quorum.md` exists beside the repo's main working tree: ask with `AskUserQuestion` whether this project uses quorum or is someone else's project, options **This project uses quorum**, which continues setup as written below, and **Someone else's project**. For someone else's project, or when that `quorum.md` already exists, follow `<this skill's base directory>/references/someone-elses-project.md` where it replaces the steps below.
 
 ### Resolve bundled helper script paths
 
