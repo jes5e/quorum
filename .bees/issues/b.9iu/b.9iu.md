@@ -2,10 +2,11 @@
 id: b.9iu
 type: bee
 title: 'Fix-issue: an Analyst proposal missing its contract headings never reaches the gate (delta revisions)'
-status: open
-created_at: '2026-12-15T21:33:08.683482'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-15T21:33:08.683482'
+status: done
+schema_version: '0.1'
 guid: 9iup34wvbb9uxvfnuec1pjzkrwsmodiu
 ---
 
@@ -43,3 +44,34 @@ A proposal missing the Analyst's contract headings never reaches the Analyst gat
 - Probe the widened check on the saved proposals in `~/.quorum-scratch`, as b.t9j did. Count how many whole proposals it would wrongly refuse. That number must be zero, or each case explained.
 - Checkpoint 1 is the design plus the probe, with no edits, for the operator's approval.
 
+## Closed (2026-12-15)
+
+Merged by fast-forward from f407b66 to 76f1913, after a rebase, with the operator's "yes" at Checkpoint 1 and to merge. The work was Worker 2's; its checkpoints are ~/.quorum-overseer/b9iu-checkpoint-1.md (the design and probe) and -2.md. Three cold rounds: rounds 1 and 2 each had one behavior finding on when **Proposal:** is recorded, now recorded in the manifest write that opens the gate; round 3 was wording only. Full test passes on main (680), run by the overseer, who also read the full diff.
+
+**Net shipped: +9 words** (fix-issue +16, execute -7; analyst.md unchanged).
+
+### What landed
+
+- **ticket_bodies.py** requires every contract heading except ### Upstream-fetch status (conditional on reference_materials). PROPOSAL_BLOCKS lost its required flag.
+- **fix-issue §5:** the helper runs on each Analyst return as soon as §6 writes it. A return it cannot carry goes back to the Analyst before any gate, by the Revise shape, with the helper's line and that return's path as the feedback.
+- **Both bodies, §6 (Tier 2):** each Analyst return is written to a new scratch file, and its path is recorded on **Proposal:** in the gate-opening manifest write. A refused delta therefore never overwrites the revision it leans on.
+- SDD and REWRITE-BRIEF §6 amended; b.t9j's residual ("a delta revision with exact headings is copied without its base") is closed.
+
+### Probe
+
+On 763 saved proposals, the drafted helper refuses 62: the existing 53 plus 9 new, five of them real deltas. It wrongly refuses no whole proposal with exact headings.
+
+### Declined
+
+- execute's check: no delta since b.rgw's whole-revision rule;
+- the verdict-trailer and Upstream-fetch checks;
+- new Analyst wording;
+- the round-reviewer predictions listed in Checkpoint 2.
+
+### Watch
+
+The first live_edit fix-issue run with an Analyst revision: does the orchestrator run the check on the return before the gate?
+
+### Sync
+
+Safe mid-run. Every session re-reads fix-issue and execute.
