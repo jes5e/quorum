@@ -2,10 +2,11 @@
 id: b.k5m
 type: bee
 title: 'quo-setup: delete or script the dead Skill Paths migration (inlined multi-line python -c for a section removed at b.963)'
-status: open
-created_at: '2026-09-11T01:35:05.736548'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-09-11T01:35:05.736548'
+status: done
+schema_version: '0.1'
 guid: k5m1d11nr73g8ncwvqytcprwimzfxgti
 ---
 
@@ -29,3 +30,6 @@ Hand edit with a cold review. Risk is very low: the behavior is either preserved
 
 Surfaced by the prose-size research the operator requested on 2026-09-11. `quo-setup` is otherwise the healthiest of the large bodies (about 66% executable instruction, 2% duplication); this dead migration is its one clear cut.
 
+## Closed (2026-12-16)
+
+Done in sweep 2 batch 1 (merged 23ac762). Setup's `## Skill Paths` migration is now the ticket's own one sentence: "If CLAUDE.md still carries a `## Skill Paths` section, delete it with the Edit tool." The inline multi-line Python is gone. Full test 713 on main (overseer).
