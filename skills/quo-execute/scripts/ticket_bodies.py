@@ -250,14 +250,14 @@ def write(stem, text):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Write a Task's body, one role's Subtask bodies and the Epic's "
-        "`## Epic-wide contracts`, or an Issue's body and its approved proposal's "
+        "`## Epic-wide contracts`, or an Issue's body and a proposal's "
         "relay blocks, into a scratch file; print its path."
     )
     unit = parser.add_mutually_exclusive_group(required=True)
     unit.add_argument("--task", help="the Task's ticket id (with --role)")
     unit.add_argument("--issue", help="the Issue's ticket id")
     parser.add_argument("--role", choices=ROLES, help="the implementer role (with --task)")
-    parser.add_argument("--proposal", help="the approved proposal file (with --issue)")
+    parser.add_argument("--proposal", help="the proposal file (with --issue)")
     try:
         args = parser.parse_args(argv)
         if args.task and (not args.role or args.proposal):
