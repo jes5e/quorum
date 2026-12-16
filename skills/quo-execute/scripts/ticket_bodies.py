@@ -47,9 +47,8 @@ A section runs from its exact heading to the next heading of the Analyst's
 output contract, or to the `Analyst verdict:` trailer line; any other `###`
 heading stays in the section it sits in. The first level-1 or level-2 heading
 after the first contract heading starts a tail that is all rest, such as an appended
-amendment. Every contract heading but `### Upstream-fetch status` is required, so
-a delta revision that leans on an earlier one fails, and a contract heading
-repeated before the tail fails. Fenced blocks (``` or ~~~) hold no headings.
+amendment. Every contract heading but `### Upstream-fetch status` is required, and
+a contract heading repeated before the tail fails. Fenced blocks (``` or ~~~) hold no headings.
 
 Each run writes a new file from the sources as they stand, so a file written
 after an Approve carries the revision. The file is never deleted.
