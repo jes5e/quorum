@@ -64,3 +64,24 @@ The operator found the Checkpoint 1 recipe confusing, and not what they had in m
 
 Checkpoint 2 is the design only, with no edits, for the operator's approval.
 
+## Direction after Checkpoint 2 (operator, 2026-12-15)
+
+**The operator's framing:** this isn't "quorum's artifacts inside or outside the project". It's **setting quorum up to work on someone else's project that doesn't use quorum.**
+
+What follows from that:
+- **Nothing goes in their CLAUDE.md.** Their CLAUDE.md, and any other project instructions, stay theirs, and quorum's agents follow them as any contributor would.
+- **Setup discovers; it doesn't ask or impose.** The operator won't know where an unfamiliar project keeps its engineering, test or doc-writing rules, or its build and test commands. In this mode setup has to find them itself in the existing project: its CLAUDE.md or AGENTS.md, CONTRIBUTING, docs, CI config, Makefile and the like. It then points quorum's keys at what it finds.
+- **Where the project has no such guide,** setup derives one from the project's own source: its actual conventions in code, tests and docs, not a stack template. It keeps that guide in quorum's private folder, so nothing is imposed on the project.
+- **The same holds for quorum's PRD and SDD.** They're quorum's own working notes about the project, derived from its code, and kept privately.
+
+Checkpoint 2's mechanism (the private folder, `quorum.md` as the switch, the locator sentence, in-repo-only staging, the sibling fix) stands unless this framing changes it. Revise the design around this framing, and show how setup's discovery works as a goal, not a procedure.
+
+## Approved design (operator, 2026-12-15)
+
+Checkpoint 3 (`~/.quorum-overseer/beg8-checkpoint-3.md`) is approved, with these decisions:
+- no guard Issue in this mode;
+- the names `<repo>-quorum/` and `quorum.md` are kept;
+- **derived guides bring good practice as well as the project's own conventions.** The operator's words: "I would want to have these written guides also incorporate known best practices - so like if the repo literally had no guide, and the code is being written in ways that aren't good, we shouldn't just adopt poor habits because they do, but there needs to be some balance because it's their project. Like when a human engineer works on someone else's repo, they don't just throw out common sense and best practices because the repo doesn't already use them."
+
+**Delivery:** batch 1 is the sibling-hive fix (setup only); batch 2 is the mode (inventory-anchored, both orchestrator bodies). Shipped text stays project-neutral.
+
