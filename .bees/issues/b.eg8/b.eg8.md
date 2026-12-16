@@ -5,7 +5,7 @@ title: 'Run quorum on someone else''s repo leaving no trace (only the code chang
 parent: null
 reference_materials: null
 created_at: '2026-12-15T21:43:26.502683'
-status: open
+status: done
 schema_version: '0.1'
 guid: eg8iqum76bbciqxffqnaeadsuri6s1a8
 ---
@@ -86,3 +86,36 @@ Checkpoint 3 (`~/.quorum-overseer/beg8-checkpoint-3.md`) is approved, with these
 **Delivery:** batch 1 is the sibling-hive fix (setup only); batch 2 is the mode (inventory-anchored, both orchestrator bodies). Shipped text stays project-neutral.
 
 **Batch 1 merged (2026-12-15):** the sibling-hive fix, c61f285 (setup +28: run bees from inside the repo, except colonize-hive for a hive outside it, from a directory containing the path). Operator "ok"; one cold round, no findings; Full test 680 on main (overseer). Upstream: gabemahoney/bees#58. Delete the sentence when bees validates --path against --scope. Batch 2 (the mode) in progress.
+
+## Closed (2026-12-16)
+
+Batch 2 merged by fast-forward from fc5ab15 to 2ec2ca8 (three commits: 707347d the mode, 6506647 the side repo as one goal and the reference file, 2ec2ca8 the /review-quorum-changes cuts), with the operator's "yes". The work was Worker 3's; its checkpoints are ~/.quorum-overseer/beg8-checkpoint-5.md, -6.md, -6b.md and -7.md. Full test passes on main (711), run by the overseer, who also read the shipped diff.
+
+**Net shipped (batch 2): +735 words.** A default-mode run reads +426 of it, almost all the 18-word locator in 19 readers; setup's mode lives in `skills/quo-setup/references/someone-elses-project.md` (309 words), read only in this mode. Setup ends at 9,107 words; the orchestrator bodies' line counts are unchanged (374, 364).
+
+### What landed
+
+- `/quo-setup` asks whether the project uses quorum or is someone else's project. For someone else's project, quorum keeps `quorum.md` (the two settings sections), its hives and its private PRD, SDD and derived guides in `<repo>-quorum/` beside the main working tree; nothing of quorum's enters the repo.
+- The side folder is a git repository. One goal line in `quorum.md` tells every agent to commit all of quorum's files there whenever it updates them, and never push. (Operator, 2026-12-16: "use that git repo to commit all of the artifacts when they are updated", rather than prescribed commit points.)
+- Setup finds the project's own rules and commands and confirms them with the operator, with sources. Missing guides are derived from the project's code: its sound conventions plus well-established good practice where its habits are poor.
+- Every reader of the settings carries the locator sentence, pinned by `tests/test_contributor_mode.py`. fix-issue gives reviewers the `## Files changed` union, as execute does. Return lines allow absolute paths for files outside the repo.
+
+### Operator decisions along the way
+
+The folder name stays `<repo>-quorum`. The side folder is a git repo (not a recorded review limit). The design was cut back after the operator's "lots of extra words" and over-prescription questions: setup's text moved to a reference file, commit points became one goal, and the worktree anchors and staging qualifier were cut as predictions. Those questions also produced the contributor-only `/review-quorum-changes` skill (155bdf0) and the CLAUDE.md evidence-bar sentence (fc5ab15).
+
+### Known, accepted
+
+The `quorum.md` paths (`../<repo>-quorum/…`, relative to the repo root) don't resolve as written from a worktree elsewhere; the locator says where the folder is. It is a prediction, and no run has shown it.
+
+### Sync
+
+Safe now: default mode is unchanged apart from the locator sentence and two return-line clauses. No manifest field or gate changed. It goes with the next `--refresh-skills`.
+
+### Watch
+
+The first real run: `/quo-setup` on an agent-director clone, answering Someone else's project. Check that:
+- discovery finds its CLAUDE.md, engineering, test and user-docs guides and the sandbox wrapper;
+- the side repo is created and committed;
+- quorum's commits in agent-director contain only code;
+- reviewers see the private-doc edits.
