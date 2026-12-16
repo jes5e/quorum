@@ -199,6 +199,7 @@ Don't change these assignments without a concrete reason — they're load-bearin
 ## When editing skills
 
 - Changes to skills and role files are hand edits on a branch with a cold review, not quorum runs; quorum runs are for helper scripts, tests, and small one-rule fixes (`## Working on the orchestrator skills` adds the orchestrators' own process).
+- Before a design or change goes to the operator, have a fresh agent run `/review-quorum-changes` (`.claude/skills/`, contributors only) on it: over-prescription creeps in otherwise, whatever the rules say.
 - Run the `Full test` command from `## Build Commands` before every commit in this repo. The structural and prose-size tests bind only if they run, and the orchestrators' per-unit close-out runs `Full test` only when CLAUDE.md requires it (`/quo-execute` also runs it once per Epic).
 - The README's skill table is the single source of truth for the user-visible skill catalog. If you add, remove, or rename a skill, update README.md to match.
 - The `description` field in a skill's frontmatter is what Claude Code uses to decide whether to invoke the skill. Keep it precise — vague descriptions cause mis-invocation.
