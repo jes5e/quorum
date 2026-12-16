@@ -93,10 +93,6 @@ The body is structured markdown with five **required** sections and three **opti
 
 Omit an OPTIONAL section entirely when there is nothing for it: no stub, `N/A` or `TBD`.
 
-#### 3b. Doc-divergence review
-
-Include `## Doc divergence noted` when the issue shows that a doc at a `## Documentation Locations` path is wrong or missing something. Only note it, and edit no docs here: `/quo-fix-issue`'s doc-writer fixes them from this section.
-
 #### 3c. Write the body to a temp file and run `bees create-ticket`
 
 1. Pick a temp path under the namespaced workflow scratch dir: `/tmp/.quorum/bees-body-<short-suffix>.md` on POSIX, `$env:TEMP\.quorum\bees-body-<short-suffix>.md` on Windows. Create the `.quorum` subdir if it does not yet exist:
@@ -110,7 +106,7 @@ Include `## Doc divergence noted` when the issue shows that a doc at a `## Docum
    # Windows (PowerShell):
    New-Item -ItemType Directory -Force -Path "$env:TEMP\.quorum" | Out-Null
    ```
-2. Use the `Write` tool to write the structured body — including any `## Doc divergence noted` section determined in 3b — to that path.
+2. Use the `Write` tool to write the structured body — including any `## Doc divergence noted` section — to that path.
 3. Create it with `bees create-ticket` as a top-level bee in the `issues` hive at status `open`, passing `--body-file <path>`.
 
 ### External-reference branch (reached when `--reference` / `--from-github` is set, or when the positional argument is a URL)
@@ -205,7 +201,7 @@ The Skill-tool caller passes a single free-text `args` string carrying the URL a
 url: <url>
 
 summary:
-<OPTIONAL — pre-distilled 2-3 sentence summary of the upstream source. When present, the External-reference branch's sub-step B.2 `WebFetch` step is skipped and the supplied summary is used directly as the thin body's summary content.>
+<OPTIONAL — pre-distilled 2-3 sentence summary of the upstream source. When present, the External-reference branch's sub-step B's `WebFetch` is skipped and the supplied summary is used directly as the thin body's summary content.>
 ```
 
 A `url:` payload routes like `--reference <url>`.

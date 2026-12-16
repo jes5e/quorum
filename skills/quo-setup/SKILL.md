@@ -413,7 +413,7 @@ The inspector writes nothing and creates no file; it emits one JSON object to st
 
 Otherwise, offer the choice.
 
-When `higher_precedence_sources` is non-empty, name them in the question and say a user-level write may not take effect, without recommending it; where one disables hooks, lead with the gauge-file contract in the customer-facing docs.
+When `higher_precedence_sources` is non-empty, name them in the question and say a user-level write may not take effect, without recommending it; where one names `allowManagedHooksOnly` or `disableAllHooks`, lead with the gauge-file contract in the customer-facing docs.
 
 Then fire `AskUserQuestion` with exactly three options.
 
@@ -471,7 +471,7 @@ If the status line is blank or the workflow has no reading, re-run the inspector
 
 ### Next Steps
 
-Tell the user quorum is ready, and that the gauge producer is active from the next session, or that re-running setup re-offers it.
+Tell the user quorum is ready, and that the gauge producer is active from the next session, or that `/quo-setup --configure-gauge-producer` offers it again.
 
 Use `AskUserQuestion` to ask whether the user already has finalized PRD and SDD documents, then recommend:
 

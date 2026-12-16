@@ -47,12 +47,8 @@ Check if the repo has PRD/SDD documents (look at CLAUDE.md for paths, or check `
 (or "No issues tracked")
 
 ### What's Next
-[One clear sentence telling the user the recommended next action, e.g.:]
+[One line per actionable item, using `/quo-execute <bee-id>` and `/quo-fix-issue <issue-id>`, e.g.:]
 - "All Epics are broken down. Run `/quo-execute b.xxx` to start executing."
 - "2 Epics still need to be broken down. Run `/quo-breakdown-epic` to continue."
 - "All Epics are done. Merge or open a PR for the feature branch (or, if `/bees-worktree-rm` is installed, run it to merge the worktree branch)."
 ```
-
-### What's Next
-
-Recommend a next step for everything actionable, not only the first match, using `/quo-execute <bee-id>` and `/quo-fix-issue <issue-id>` for those two.

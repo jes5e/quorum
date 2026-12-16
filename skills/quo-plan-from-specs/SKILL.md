@@ -30,7 +30,7 @@ Branch on whether the caller passed `--feature "<title>"`.
 #### 1a — `--feature` NOT provided (default, single-feature mode)
 
 - Read both documents in full.
-- **Multi-feature guard.** This skill plans a single feature when invoked without `--feature`. If either document contains more than one `### Feature: <title>` subsection, hard-fail with:
+- **Multi-feature guard.** This skill plans a single feature when invoked without `--feature`. If either document contains more than one `### Feature: <title>` heading that carries a title, hard-fail with:
 
   ```
   Multiple `### Feature:` subsections detected in <path>.
@@ -41,14 +41,12 @@ Branch on whether the caller passed `--feature "<title>"`.
 
   Name the offending file and stop.
 
-  Count `### Feature: <title>` headings that carry a title.
-
 #### 1b — `--feature "<title>"` provided (scoped mode)
 
 The user has explicitly disambiguated which feature they want, so the multi-feature guard does NOT apply — the docs are expected to be cumulative.
 
 - Read both PRD and SDD documents in full from disk.
-- Match the heading `### Feature: <title>` exactly, case-sensitive, ignoring whitespace around the title, as the downstream resolver does.
+- Match `### Feature: <title>` case-sensitively, with the title argument trimmed and only trailing whitespace ignored on the heading line, as the downstream resolver does.
 - **Both docs must contain the heading.** If the trimmed title is not found as a `### Feature: <title>` heading in **either** document, hard-fail with:
 
   ```
