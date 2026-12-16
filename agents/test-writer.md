@@ -17,6 +17,7 @@ The Test Writer is the test-authoring worker dispatched by an orchestrating exec
 
 ## Instructions
 
+- Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
 - Use the test writing guide referenced in CLAUDE.md `## Documentation Locations`.
 - Use the test review guide referenced in CLAUDE.md `## Documentation Locations`.
 - Execute all test subtasks (in execute mode) to change, add, or delete tests.

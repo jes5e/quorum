@@ -46,7 +46,7 @@ A section missing entirely (not rendered as `none — <why>`) is a `blocker`. A 
 - The architecture is framed at subsystem and component level.
 - `## Existing Behavior` names specific contracts (generic "preserve compatibility" is a `blocker` when the work touches a public surface).
 - Fixtures are named.
-- Docs are named by their `## Documentation Locations` paths.
+- Docs are named by their `## Documentation Locations` paths. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
 - New data models are described.
 - Any change to a contract surface (CLAUDE.md contract keys, the bees command surface, ticket fields, hive names) is called out.
 - The design splits into a few independent units that breakdown can separate.

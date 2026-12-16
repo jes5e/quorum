@@ -8,7 +8,7 @@ Turn an idea into a reviewed plan: a Spec Bee holding the PRD and SDD, and a Pla
 
 ## 1. Preconditions
 
-Hard-fail with `Run /quo-setup first.` plus a one-line reason when `bees list-hives` lacks either the `plans` or the `specs` hive (by `normalized_name`), or the target repo's CLAUDE.md has no `## Documentation Locations` section. Check at run start: the plan tickets are written last, so a missing hive found then would cost the whole planning conversation.
+Hard-fail with `Run /quo-setup first.` plus a one-line reason when `bees list-hives` lacks either the `plans` or the `specs` hive (by `normalized_name`), or the target repo's CLAUDE.md has no `## Documentation Locations` section. Check at run start: the plan tickets are written last, so a missing hive found then would cost the whole planning conversation. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
 
 **Working rules for every step.**
 

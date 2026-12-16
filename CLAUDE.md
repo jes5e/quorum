@@ -115,7 +115,7 @@ When `quo-engineer-review`, `quo-test-writer-review`, or `quo-doc-writer-review`
 
 ## Contract keys that downstream skills depend on
 
-These keys appear in the *target repo's* CLAUDE.md (not this one). `quo-setup` writes them and every other skill reads them by exact match. **Do not rename them in any skill** — they are a string contract.
+These keys appear in the *target repo's* CLAUDE.md (not this one), or, for someone else's project, in `<repo>-quorum/quorum.md` beside its main working tree (`docs/sdd.md` `## Contract keys`). `quo-setup` writes them and every other skill reads them by exact match. **Do not rename them in any skill** — they are a string contract.
 
 `## Documentation Locations` bullet keys:
 - `Project requirements doc (PRD)`

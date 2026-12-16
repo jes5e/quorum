@@ -33,7 +33,7 @@ Do this before any other step. Review the change set as it stands on disk now: c
 
 ### Step 0: Understand project best practices
 
-Find any testing best practices and architecture documentation and understand them.
+Find any testing best practices and architecture documentation and understand them. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
 Your job is to provide feedback where test work deviates from the guidance therein.
 You may presume the previous agents left the tests in a working state, you do not need to run them.
 

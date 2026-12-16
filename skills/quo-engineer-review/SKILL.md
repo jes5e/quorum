@@ -44,7 +44,7 @@ The standard checks in the steps below are a guaranteed floor — they always ru
 
 ### Step 1: Run Linter
 
-Run the `Lint` and `Format` commands from CLAUDE.md `## Build Commands` in check mode, never autofix, and note any issues that should be fixed.
+Run the `Lint` and `Format` commands from CLAUDE.md `## Build Commands` in check mode, never autofix, and note any issues that should be fixed. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
 
 ### Step 2: Review Changed Files - Critical Eye
 

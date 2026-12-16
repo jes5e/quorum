@@ -4,7 +4,7 @@ This file is read on demand by `/quo-execute` and `/quo-fix-issue`. It carries e
 
 ## Preconditions and contract keys
 
-- Commands and doc paths come from the target repo's CLAUDE.md `## Build Commands` and `## Documentation Locations` so the skill works on any stack; auto-detection is unsafe on polyglot repos, monorepos, and custom build systems, where running the wrong command masks real failures.
+- Commands and doc paths come from quorum's settings (`## Build Commands`, `## Documentation Locations`) so the skill works on any stack; auto-detection is unsafe on polyglot repos, monorepos, and custom build systems, where running the wrong command masks real failures.
 - The subagent check rides on the first dispatch because that is where Claude Code's session-load semantics actually fail; a gate at the natural failure point cannot be bypassed by token pressure or model creativity.
 - `general-purpose` is never a substitute for a missing role; an improvised role runs an unreviewed workflow.
 

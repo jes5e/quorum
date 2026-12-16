@@ -126,6 +126,14 @@ For a bug or a small change, skip planning: **`/quo-file-issue <description or U
 
 Long runs work best in a fresh session for each skill. Every skill re-reads what it needs from tickets and disk, so nothing is lost between sessions.
 
+## Working on someone else's project
+
+To use quorum on a project that doesn't use it, answer **Someone else's project** when `/quo-setup` asks. Nothing of quorum's goes into that repo: its `CLAUDE.md` and other instructions stay as they are, and quorum's agents follow them like any contributor. Instead, quorum keeps its settings (`quorum.md`), its tickets and its own notes in a folder beside your main checkout, named after it with `-quorum` on the end.
+
+Setup finds the project's own rules for code, tests and docs, and its build, lint and test commands, and shows you each with where it came from to confirm. Where the project has no guide, setup writes one from the project's code, following its conventions where they are sound and good practice where they aren't. Quorum's PRD and SDD are its private notes about the project. Your code changes are committed in the repo as usual.
+
+The folder is per machine: on another machine, run `/quo-setup` again. Delete the folder to stop using quorum on that project.
+
 ## Concepts
 
 quorum stores its work in [bees](https://github.com/gabemahoney/bees), a ticket system kept as markdown files in your repo.

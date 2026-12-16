@@ -62,6 +62,8 @@ The workflow uses three hives in the target repo: **Plans** (top-level, with t1/
 
 The target repo's CLAUDE.md carries two sections that act as a string contract between skills. `quo-setup` writes them; every other skill reads them.
 
+For someone else's project, which doesn't use quorum, `quo-setup` writes the same two sections to `<repo>-quorum/quorum.md` beside the repo's main working tree instead. That folder also holds quorum's three hives and its private PRD, SDD and any derived guides, so nothing of quorum's enters the repo. The file's existence is the mode: every reader carries the one sentence "Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.", pinned across the readers by `tests/test_contributor_mode.py`. Setup fills the keys by finding the project's own rules and commands and confirming them with the operator, and derives a missing guide from the project's code, keeping its sound conventions and bringing good practice where its habits are poor. The orchestrators stage only agent-reported files inside the repo, because quorum's private docs sit outside it.
+
 - `## Documentation Locations` — `Project requirements doc (PRD)`, `Internal architecture docs (SDD)`, `Customer-facing docs`, `Engineering best practices`, `Test writing guide`, `Test review guide`, `Doc writing guide`
 - `## Build Commands` — `Compile/type-check`, `Format`, `Lint`, `Narrow test`, `Full test`
 

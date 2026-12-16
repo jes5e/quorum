@@ -6,7 +6,7 @@ argument-hint: "[--configure-gauge-producer]"
 
 ## Overview
 
-Configure a repo for quorum. Sets up hives, writes a `## Documentation Locations` section and a `## Build Commands` section in CLAUDE.md, (optionally) bootstraps baseline PRD/SDD docs by exploring the existing codebase, and (optionally) wires the context-usage gauge producer into your status line.
+Configure a repo for quorum. Sets up hives, writes a `## Documentation Locations` section and a `## Build Commands` section in CLAUDE.md, (optionally) bootstraps baseline PRD/SDD docs by exploring the existing codebase, and (optionally) wires the context-usage gauge producer into your status line. For someone else's project, it keeps all of this beside the repo instead.
 
 **This skill is safe to re-run.** Each section detects existing configuration and only prompts where something is missing, stale, or you ask to change it. If you skipped doc bootstrap on the first run and want to add docs later, re-running setup re-offers the bootstrap option.
 
@@ -154,7 +154,7 @@ The script emits a JSON payload to stdout:
 3. CLAUDE.md already contains both `## Documentation Locations` and `## Build Commands` sections with all required contract bullets present (`claude_md_doc_locations_set_up` and `claude_md_build_commands_set_up` are both true). Empty values for individual rows are acceptable — the user may have legitimately skipped a guide; what matters is that the section was previously walked through and the contract keys are in place.
 4. The on-disk hive names are a superset of the canonical set `{issues, plans, specs}` (`on_disk_hive_names_superset_of_canonical` is true). A strict-subset state — for example, a repo set up before `specs` became canonical that has only `.bees/issues` and `.bees/plans` committed — must NOT take the fast path: re-registering only what's on disk would silently leave the missing canonical hive(s) invisible, so the slow path's Hive Configuration walkthrough must run to surface and colonize the gap. Extra non-canonical hives on top of the canonical three are fine; only a strict subset disqualifies.
 
-If `fast_path_eligible` is **false**, fall through to the existing slow path starting at *Resolve bundled helper script paths* — there is no behavior change for first-time setup or for already-fully-configured machines.
+If `fast_path_eligible` is **false**, fall through to the slow path starting at *Someone else's project*.
 
 If `fast_path_eligible` is **true**, run the actions below.
 
@@ -191,6 +191,19 @@ Print: `"Re-registered N hives. You're ready to go."` (where N is the count of h
 If option 1: stop. **Do not** modify CLAUDE.md, do not walk Documentation Locations, do not walk Build Commands. The repo state is already correct on disk and the per-machine bits are now in place.
 
 If option 2: continue with the existing slow path starting at *Resolve bundled helper script paths*.
+
+### Someone else's project
+
+Ask first on a slow-path run, unless CLAUDE.md already carries quorum's keys or `<repo>-quorum/quorum.md` exists beside the repo's main working tree: `AskUserQuestion`, "Does this project use quorum, or is it someone else's project that quorum should work on without changing how it is run?", options **This project uses quorum**, which continues setup as written below, and **Someone else's project**.
+
+For someone else's project, nothing of quorum's enters the repo: its CLAUDE.md and other instructions stay its own, and quorum's agents follow them as any contributor would. Quorum keeps everything in `<repo>-quorum/` beside the repo's main working tree:
+- `quorum.md`: the two sections below, with paths inside the repo relative to its root, as in CLAUDE.md, and paths in `<repo>-quorum/` absolute. Its first line says so, naming as the root the working tree the reader is in. Every step below reads and writes them there instead of in CLAUDE.md, and the `## Skill Paths` migration does not run.
+- The `issues`, `plans` and `specs` hives, scoped to the repo's main working tree, with no location question.
+- `docs/`: quorum's PRD, SDD and any guides setup writes. No guard Issue is filed.
+
+Find the keys' values instead of asking for them: the project's own rules for writing code, tests and docs, and how it builds, formats, lints and tests, wherever it keeps them (agent instructions, contributor guide, docs, CI, build files). Point each key at the project's own source, down to the section, and each command at what the project prescribes, wrapper included. Show the operator each value with its source and take corrections in one prose exchange, in place of the per-key walks below. A command the project leaves to each contributor's machine is the operator's to supply. Never edit the project's files.
+
+Where the project has no guide for a key, derive one from its code, tests and docs: keep its sound conventions, and bring well-established good practice where its habits are poor, with the balance a good engineer keeps when contributing to someone else's project. The PRD and SDD are quorum's private notes on what the project does and how it is built, bootstrapped as below, asking the operator only what the code and docs leave open. `Customer-facing docs` names the docs the project's own rules say to keep current, or its README.
 
 ### Resolve bundled helper script paths
 
