@@ -1,0 +1,37 @@
+---
+id: b.rq6
+type: bee
+title: 'agent-director reference: from 0.19, pass --delivery typed on every Claude spawn, reuse and resume; drop the per-verb-help note'
+status: open
+created_at: '2026-12-15T23:11:36.469098'
+schema_version: '0.1'
+reference_materials: null
+guid: rq6qu2p6oovkhcv8tpy4zzgpa3kkedh6
+---
+
+## Description
+
+agent-director 0.19 (0.19.1 is now Latest) requires `--delivery busy_send|typed` on every Claude spawn, finished-id reuse and resume. It has no default: without the flag, `ErrDeliveryMissing` and nothing launches. Rows created before 0.19 need it on every resume too. Per-verb `--help` is fixed upstream (#53). Source: the Agent Director session, from the v0.19.1 docs (`caller-contract.md`, `cli-reference.md`), 2026-12-12; not yet tested in a sandbox.
+
+**Which mode, and why:** `typed`.
+- Under `busy_send`, a keyed message to a covered (busy) agent is refused when it starts with `/` (`ErrCantSend`, `agent_command`). A resume step that sends `/quo-decider-resume`, or a run's resume command, by key would fail.
+- A first prompt after `--` runs as a normal turn in both modes, so a slash-command first prompt still works.
+- `typed` behaves like 0.18.8, with stricter readiness and submission guards.
+- The container's `decider` command will use `typed` too.
+
+**Operator go:** "ok", 2026-12-15.
+
+### Goal
+
+In `skills/quo-decider-takeover/references/agent-director.md`:
+- **Add one version-conditioned orientation fact:** from agent-director 0.19, pass `--delivery typed` on every Claude spawn, reuse and resume, rows from before 0.19 included; not `busy_send`, which refuses keyed sends starting with `/`.
+- **Delete the now-stale "per-verb `--help` lists none yet"** (#53 fixed).
+
+Because the fact is conditioned on the version, a decider still on 0.18.8 skips it, so this merges before the operator's planned restart.
+
+### Constraints
+
+- Orientation only: the facts the help doesn't settle (the mode choice and its reason). No recipe beyond what the existing bullets already spell out.
+- Check `tests/test_decider_skills.py` (it pins every bundled path) and the reference's cap.
+- About +30 words. One cold review under the exit rule. No design checkpoint (operator approved): draft, review, then Checkpoint 1 with the usual post-change report.
+
