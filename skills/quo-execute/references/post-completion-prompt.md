@@ -115,7 +115,7 @@ customer-text standard in the doc writing guide CLAUDE.md names. Where that
 guide is silent: only what its reader must do or plan around in normal use,
 not known bugs or unfinished features, in terms they can act on without the
 source, with nothing they need missing.
-Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
+Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the main working tree if present, else CLAUDE.md.
 One generalist pass covers code AND docs AND tests — do not lane-scope.
 
 Note: in skill repos (where the diff includes `skills/<name>/SKILL.md` or

@@ -52,7 +52,7 @@ report: [title, ticket_status]'
 If no hives exist: **"No hives configured. Run `/quo-setup` to get started."**
 
 ### 2. Spec Documents
-Check if the repo has PRD/SDD documents (look at CLAUDE.md for paths, or check `docs/`). Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
+Check if the repo has PRD/SDD documents (look at CLAUDE.md for paths, or check `docs/`). Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the main working tree if present, else CLAUDE.md.
 If no specs: **"Write your PRD and SDD first, then run `/quo-plan-from-specs`."**
 
 ### 3. Plan Bees

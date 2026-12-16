@@ -13,7 +13,7 @@ from conftest import REPO_ROOT, read
 
 LOCATOR = (
     "Quorum's settings (`## Documentation Locations`, `## Build Commands`): "
-    "`<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md."
+    "`<repo>-quorum/quorum.md` beside the main working tree if present, else CLAUDE.md."
 )
 
 # Every shipped file that reads `## Documentation Locations` or `## Build Commands`, or the guides they name.
@@ -63,3 +63,20 @@ SETUP = read(REPO_ROOT / "skills/quo-setup/SKILL.md")
 )
 def test_setup_carries_the_mode_contract(literal):
     assert literal in SETUP
+
+
+REFERENCE = "references/someone-elses-project.md"
+
+
+def test_setup_sends_the_mode_to_a_reference_that_ships():
+    # Setup cites the file from its own base directory, as the decider skills do.
+    assert f"`<this skill's base directory>/{REFERENCE}`" in SETUP
+    assert (REPO_ROOT / "skills/quo-setup" / REFERENCE).is_file()
+
+
+@pytest.mark.parametrize(
+    "literal",
+    ["`<repo>-quorum/`", "`quorum.md`", "git repository", "never push"],
+)
+def test_the_reference_carries_the_folder_and_its_commit_goal(literal):
+    assert literal in read(REPO_ROOT / "skills/quo-setup" / REFERENCE)

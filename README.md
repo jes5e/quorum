@@ -132,7 +132,7 @@ To use quorum on a project that doesn't use it, answer **Someone else's project*
 
 Setup finds the project's own rules for code, tests and docs, and its build, lint and test commands, and shows you each with where it came from to confirm. Where the project has no guide, setup writes one from the project's code, following its conventions where they are sound and good practice where they aren't. Quorum's PRD and SDD are its private notes about the project. Your code changes are committed in the repo as usual.
 
-The folder is per machine: on another machine, run `/quo-setup` again. Delete the folder to stop using quorum on that project.
+The folder is a git repository of its own. Quorum commits its tickets and notes there as it works and never pushes; push it to a private remote of your own if you like. On another machine, clone it beside your checkout and run `/quo-setup` again. Delete the folder to stop using quorum on that project.
 
 ## Concepts
 

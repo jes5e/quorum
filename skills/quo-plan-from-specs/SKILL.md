@@ -32,7 +32,7 @@ If the caller does not provide both paths, ask in prose for the missing path(s) 
 
 ### Setup
 
-**Preconditions** — hard-fail with `Run /quo-setup first.` (plus a one-line note about what is missing) if any of the following are absent. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
+**Preconditions** — hard-fail with `Run /quo-setup first.` (plus a one-line note about what is missing) if any of the following are absent. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the main working tree if present, else CLAUDE.md.
 
 - The Plans hive is colonized for this repo (`bees list-hives` must include a hive whose `normalized_name` is `plans`). The Plans hive is a **top-level** hive (not nested under Ideas) with child tiers `t1` (Epic / Epics), `t2` (Task / Tasks), `t3` (Subtask / Subtasks).
 - CLAUDE.md contains a `## Documentation Locations` section. Step 1 below reads architecture-doc paths from this section to understand existing design constraints.

@@ -39,7 +39,7 @@ The two paths produce different Issue shapes:
 
 ## Preconditions
 
-Before doing anything else, verify the host repo is configured for quorum. **Hard-fail** with the message `Run /quo-setup first.` (plus a one-line note about what is missing) if any of the following are absent. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
+Before doing anything else, verify the host repo is configured for quorum. **Hard-fail** with the message `Run /quo-setup first.` (plus a one-line note about what is missing) if any of the following are absent. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the main working tree if present, else CLAUDE.md.
 
 - The Issues hive is colonized for this repo (`bees list-hives` must include a hive whose `normalized_name` is `issues`).
 - CLAUDE.md contains a `## Documentation Locations` section. The "Create the ticket" step's body authoring reads architecture/customer-doc paths from this section by exact key so the optional `## Doc divergence noted` capture can point at the right file when the issue surfaces a doc claim that's wrong (or a doc gap).
@@ -392,7 +392,7 @@ git commit -m "File issue: <title> (<issue-id>)"
 git commit -m "File issue: <title> (<issue-id>)"
 ```
 
-If the Issues hive lives outside the repo, the helper emits nothing — no git commit is needed here, the bees CLI has already persisted the ticket. Remind the user that the issue ticket is stored separately (the bees CLI persists it; no git tracking needed for the ticket file itself).
+If the Issues hive lives outside the repo, the helper emits nothing and nothing is committed in this repo; tell the user the ticket is stored outside it.
 
 ### 5. Report back
 

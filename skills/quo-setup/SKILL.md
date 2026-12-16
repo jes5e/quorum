@@ -194,16 +194,7 @@ If option 2: continue with the existing slow path starting at *Resolve bundled h
 
 ### Someone else's project
 
-Ask first on a slow-path run, unless CLAUDE.md already carries quorum's keys or `<repo>-quorum/quorum.md` exists beside the repo's main working tree: `AskUserQuestion`, "Does this project use quorum, or is it someone else's project that quorum should work on without changing how it is run?", options **This project uses quorum**, which continues setup as written below, and **Someone else's project**.
-
-For someone else's project, nothing of quorum's enters the repo: its CLAUDE.md and other instructions stay its own, and quorum's agents follow them as any contributor would. Quorum keeps everything in `<repo>-quorum/` beside the repo's main working tree:
-- `quorum.md`: the two sections below, with paths inside the repo relative to its root, as in CLAUDE.md, and paths in `<repo>-quorum/` absolute. Its first line says so, naming as the root the working tree the reader is in. Every step below reads and writes them there instead of in CLAUDE.md, and the `## Skill Paths` migration does not run.
-- The `issues`, `plans` and `specs` hives, scoped to the repo's main working tree, with no location question.
-- `docs/`: quorum's PRD, SDD and any guides setup writes. No guard Issue is filed.
-
-Find the keys' values instead of asking for them: the project's own rules for writing code, tests and docs, and how it builds, formats, lints and tests, wherever it keeps them (agent instructions, contributor guide, docs, CI, build files). Point each key at the project's own source, down to the section, and each command at what the project prescribes, wrapper included. Show the operator each value with its source and take corrections in one prose exchange, in place of the per-key walks below. A command the project leaves to each contributor's machine is the operator's to supply. Never edit the project's files.
-
-Where the project has no guide for a key, derive one from its code, tests and docs: keep its sound conventions, and bring well-established good practice where its habits are poor, with the balance a good engineer keeps when contributing to someone else's project. The PRD and SDD are quorum's private notes on what the project does and how it is built, bootstrapped as below, asking the operator only what the code and docs leave open. `Customer-facing docs` names the docs the project's own rules say to keep current, or its README.
+Ask first on a slow-path run, unless CLAUDE.md already carries quorum's keys or `<repo>-quorum/quorum.md` exists beside the repo's main working tree: `AskUserQuestion`, "Does this project use quorum, or is it someone else's project that quorum should work on without changing how it is run?", options **This project uses quorum**, which continues setup as written below, and **Someone else's project**. For someone else's project, or when that `quorum.md` already exists, follow `<this skill's base directory>/references/someone-elses-project.md` where it replaces the steps below.
 
 ### Resolve bundled helper script paths
 

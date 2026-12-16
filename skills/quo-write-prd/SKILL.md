@@ -8,7 +8,7 @@ Author the PRD of one feature as a child ticket of its Spec Bee: a `t1` child ti
 
 ## Preconditions
 
-Hard-fail with `Run /quo-setup first.` plus a one-line reason when `bees list-hives` has no hive whose `normalized_name` is `specs`, or the target repo's CLAUDE.md has no `## Documentation Locations` section. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the repo's main working tree when it exists, otherwise CLAUDE.md.
+Hard-fail with `Run /quo-setup first.` plus a one-line reason when `bees list-hives` has no hive whose `normalized_name` is `specs`, or the target repo's CLAUDE.md has no `## Documentation Locations` section. Quorum's settings (`## Documentation Locations`, `## Build Commands`): `<repo>-quorum/quorum.md` beside the main working tree if present, else CLAUDE.md.
 
 ## Solo or inline
 
