@@ -85,3 +85,4 @@ Checkpoint 3 (`~/.quorum-overseer/beg8-checkpoint-3.md`) is approved, with these
 
 **Delivery:** batch 1 is the sibling-hive fix (setup only); batch 2 is the mode (inventory-anchored, both orchestrator bodies). Shipped text stays project-neutral.
 
+**Batch 1 merged (2026-12-15):** the sibling-hive fix, c61f285 (setup +28: run bees from inside the repo, except colonize-hive for a hive outside it, from a directory containing the path). Operator "ok"; one cold round, no findings; Full test 680 on main (overseer). Upstream: gabemahoney/bees#58. Delete the sentence when bees validates --path against --scope. Batch 2 (the mode) in progress.
