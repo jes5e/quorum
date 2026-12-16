@@ -15,7 +15,7 @@ This file is read on demand by `/quo-fix-issue` when the argument list contains 
 3. Send only `url: <url>`; leave the optional `summary:` field unset so `/quo-file-issue` performs its own `WebFetch`. This skill does not pre-fetch.
 4. Capture three fields from the structured return: `issue_ticket_id`, `issue_status` (always `open` on success), and `action` (exactly `created` or `reused-existing`).
 5. Substitute `issue_ticket_id` for the URL token in place, at the same position. NEVER append at the tail, NEVER reorder surrounding tokens, NEVER deduplicate within the list. `action` is informational and not load-bearing for the substitution.
-6. Treat any of these as a dispatch failure for that one token: the Skill tool raises an error; the user cancels at one of `/quo-file-issue`'s gates (the distill `Approve` / `Revise` / `Cancel` gate, the External-reference body-confirmation step, or the dedupe disambiguation gate's `Cancel`); `/quo-file-issue` returns a non-success structured return.
+6. Treat any of these as a dispatch failure for that one token: the Skill tool raises an error; the user cancels at one of `/quo-file-issue`'s gates (the distill `Approve` / `Revise` / `Cancel` gate, declining the summary question it asks in prose, or the dedupe disambiguation gate's `Cancel`); `/quo-file-issue` returns a non-success structured return.
 7. On a dispatch failure, drop that token, report the failure, and continue with the remaining tokens. A single dropped URL never aborts the run when other tokens remain.
 8. After every URL token is resolved or dropped, print the post-resolution working list as informational markdown, one line per input position, calling out URL positions with their `action`:
 

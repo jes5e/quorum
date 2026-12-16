@@ -405,7 +405,7 @@ The inspector writes nothing and creates no file; it emits one JSON object to st
 
 #### Skip rules — evaluate these before any prompt, in this order (the order is load-bearing)
 
-1. **Opt-out marker first.** When `opt_out_marker_present` is true, say nothing at all and move on — no prompt, no writes, no announcement. This short-circuits the WHOLE step, including the refresh branch below: an operator who chose "run unguarded — don't ask again" gets silence even when a stale producer configuration is detected. The direct path overrides this.
+1. **Opt-out marker first.** When `opt_out_marker_present` is true, say nothing at all and move on — no prompt, no writes, no announcement. This short-circuits the WHOLE step, including the refresh branch below: an operator who chose "run unguarded — don't ask again" gets silence even when a stale producer configuration is detected. The direct-invocation entry point overrides this.
 
 2. **Already-configured-and-current second.** When `producer_state` is `direct` or `wrapped` AND `producer_current` is true, print one line — `The context-usage gauge producer is already configured.` — and move on with no question. Configured but not current: refresh it without a gate. Say so, name any higher-precedence sources that may outrank it, run `install-statusline`, and report as *Act* says.
 
@@ -471,7 +471,7 @@ If the status line is blank or the workflow has no reading, re-run the inspector
 
 ### Next Steps
 
-Tell the user quorum is ready, and that the gauge producer is active from the next session, or that `/quo-setup --configure-gauge-producer` offers it again.
+Tell the user quorum is ready.
 
 Use `AskUserQuestion` to ask whether the user already has finalized PRD and SDD documents, then recommend:
 
