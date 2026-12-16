@@ -295,7 +295,7 @@ If the script printed "CLAUDE.md does not exist yet — nothing to migrate." or 
 
 ### Hive Configuration
 
-All bees CLI commands must be run from inside the target repo directory.
+Run bees commands from inside the target repo, except `colonize-hive` for a hive outside it: bees checks a new hive's path against the current directory, `--scope` notwithstanding, so run that from a directory containing the path, such as the repo's parent.
 
 #### Scope requirement
 

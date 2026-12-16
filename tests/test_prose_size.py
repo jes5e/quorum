@@ -45,7 +45,7 @@ CAPS = {
     "skills/quo-fix-issue/references/url-resolution.md": 521,
     "skills/quo-plan/SKILL.md": 3237,
     "skills/quo-plan-from-specs/SKILL.md": 2993,
-    "skills/quo-setup/SKILL.md": 9008,
+    "skills/quo-setup/SKILL.md": 9036,
     "skills/quo-spec-review/SKILL.md": 845,
     "skills/quo-status/SKILL.md": 728,
     "skills/quo-test-writer-review/SKILL.md": 2759,
