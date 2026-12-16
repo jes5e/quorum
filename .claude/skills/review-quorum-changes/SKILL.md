@@ -13,7 +13,7 @@ Ask of the whole change and of each piece:
 
 1. **Why can't this be super simple?** Could one goal sentence replace it, of the kind "use that git repo to commit all of the artifacts when they are updated"? Would that wording really be too limited? If so, say what, concretely, it would get wrong.
 2. **Is it telling the agent how, rather than what and why?** Per-site lists ("this skill commits here, that one doesn't"), steps, decision tables, a helper mode or a new field where an agent could decide for itself: these are heavy-handed. Find every example in the change, not just the first.
-3. **Is it imagining a failure and prescribing for it?** Is a real run behind it, recorded somewhere, or only a prediction (often a reviewer's, added in a review round)? Would the failure announce itself, and would an agent recover from it unaided? If no run is behind it, or the failure is loud and recoverable, it goes.
+3. **Is it imagining a failure and prescribing for it?** Name the real run behind it, recorded in a ticket, run report or commit. If you can't, it goes: "an agent might not recover" is itself a prediction, and you can never rule one out, so it is never a reason to keep. The doubt runs the other way. Every run pays for a prescription and an agent may misapply it, while an imagined failure may never happen; if one does, the run that shows it earns the rule. At most, a predicted case gets one goal sentence, never a procedure or a mechanism. Only a contract two agents must agree on, or state that must survive a loss no agent can see, is kept without a run.
 
 Return:
 - each finding, with the text quoted, which question it fails, and its replacement: a goal sentence, or a cut;
