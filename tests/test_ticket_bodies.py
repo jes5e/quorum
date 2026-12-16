@@ -150,6 +150,7 @@ ISSUE = {"ticket_id": "b.i", "title": "An Issue", "body": "## Description\n\nIss
 PROPOSAL = (
     "## Design Proposal for b.i\n\n"
     "### Problem\n\nnot relayed\n\n"
+    "### Root cause\n\nThe cause.\n\n"
     "### Recommended approach\n\nDo R-A — `keep_this_ident`.\n"
     "```text\n### not a heading inside a fence\n```\n\n"
     "### Decisions for writers\n\nNone — the approach leaves no test or doc decision to the writers.\n\n"
@@ -225,6 +226,36 @@ def test_missing_required_proposal_section_fails_with_one_line_and_no_file(issue
     assert not (tmp / ".quorum").exists()
 
 
+@pytest.mark.parametrize("heading", mod.REQUIRED_HEADINGS)
+def test_a_proposal_missing_any_required_heading_fails_naming_it(issue_store, capsys, heading):
+    tmp, proposal = issue_store
+    proposal.write_text(PROPOSAL.replace(heading + "\n", "### Unrelated\n"), encoding="utf-8")
+    code, out, err = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    assert code == 2 and out == "" and f"`{heading}`" in err and "\n" not in err
+    assert not (tmp / ".quorum").exists()
+
+
+def test_a_delta_revision_fails_naming_every_missing_heading(issue_store, capsys):
+    # b.54d revision 3's shape: the changed sections only, leaning on revision 2.
+    _, proposal = issue_store
+    delta = PROPOSAL.replace("### Problem\n\nnot relayed\n\n### Root cause\n\nThe cause.\n\n", "")
+    delta = delta.replace("### Why\n\nBecause.\n\n### Alternatives considered\n\n- alt\n\n"
+                          "### Options the body did not consider\n\n- opt\n\n",
+                          "All other sections: unchanged from revision 2.\n\n")
+    proposal.write_text(delta, encoding="utf-8")
+    code, _, err = _run(capsys, "--issue", "b.i", "--proposal", str(proposal))
+    assert code == 2
+    assert err == ("the proposal has no `### Problem`, `### Root cause`, `### Why`, `### Alternatives considered`, "
+                   "`### Options the body did not consider` heading line")
+
+
+def test_upstream_fetch_status_is_not_required(issue_store, capsys):
+    _, proposal = issue_store
+    assert "### Upstream-fetch status" not in PROPOSAL
+    assert "### Upstream-fetch status" not in mod.REQUIRED_HEADINGS
+    assert _run(capsys, "--issue", "b.i", "--proposal", str(proposal))[0] == 0
+
+
 def test_every_contract_heading_the_helper_parses_is_one_the_analyst_emits():
     analyst = read(AGENT_ANALYST)
     assert [h for h in mod.CONTRACT_HEADINGS if h not in analyst] == []
@@ -268,7 +299,7 @@ def test_a_repeated_contract_heading_fails_naming_it(issue_store, capsys):
 
 def test_a_tilde_fence_holds_no_heading():
     fenced = "~~~sh\n# a shell comment\n## not a heading\n~~~\n"
-    sections, rest = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
+    sections, rest, _ = mod.proposal_sections("### Recommended approach\n\n" + fenced + "\n### Why\n\nw\n")
     assert rest == "### Why\n\nw\n" and fenced in sections["### Recommended approach"]
     assert mod.contracts_section("## Epic-wide contracts\n" + fenced + "x\n") == "## Epic-wide contracts\n" + fenced + "x\n"
 

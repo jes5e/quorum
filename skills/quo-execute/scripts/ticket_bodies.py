@@ -47,10 +47,9 @@ A section runs from its exact heading to the next heading of the Analyst's
 output contract, or to the `Analyst verdict:` trailer line; any other `###`
 heading stays in the section it sits in. The first level-1 or level-2 heading
 after the first contract heading starts a tail that is all rest, such as an appended
-amendment. The four directive and relay sections are required, and a contract
-heading repeated before the tail fails. Fenced blocks (``` or ~~~) hold no
-headings. The helper reads the proposal file as it stands and cannot tell a
-delta revision from a whole one.
+amendment. Every contract heading but `### Upstream-fetch status` is required, so
+a delta revision that leans on an earlier one fails, and a contract heading
+repeated before the tail fails. Fenced blocks (``` or ~~~) hold no headings.
 
 Each run writes a new file from the sources as they stand, so a file written
 after an Approve carries the revision. The file is never deleted.
@@ -80,12 +79,16 @@ CONTRACT_HEADINGS = (
     "### Upstream-fetch status", "### Deferred refinements",
 )
 
-# (relay heading, proposal sections in order, required)
+# The contract asks for `### Upstream-fetch status` only when the Issue has
+# reference_materials; every other heading is in every whole proposal.
+REQUIRED_HEADINGS = tuple(h for h in CONTRACT_HEADINGS if h != "### Upstream-fetch status")
+
+# (relay heading, proposal sections in order)
 PROPOSAL_BLOCKS = (
     ("## Authoritative design directive (from the Analyst gate)",
-     ("### Recommended approach", "### Policy decisions this change implies"), True),
-    ("## Blast radius", ("### Blast radius",), True),
-    ("## Design decisions for writers", ("### Decisions for writers",), True),
+     ("### Recommended approach", "### Policy decisions this change implies")),
+    ("## Blast radius", ("### Blast radius",)),
+    ("## Design decisions for writers", ("### Decisions for writers",)),
 )
 
 
@@ -183,7 +186,7 @@ def compose(task, subtasks, epic):
 
 
 def proposal_sections(text):
-    """({relayed heading: section text from heading line on}, rest) of a proposal.
+    """({relayed heading: section text from heading line on}, rest, contract headings seen) of a proposal.
 
     A section runs to the next contract heading or the `Analyst verdict:` line;
     any other `###` heading stays inside it. Every line in no relayed section
@@ -191,7 +194,7 @@ def proposal_sections(text):
     after a contract heading starts a tail that is all rest. A contract heading
     repeated before the tail fails.
     """
-    relayed = {n for _, names, _ in PROPOSAL_BLOCKS for n in names}
+    relayed = {n for _, names in PROPOSAL_BLOCKS for n in names}
     sections, seen, current, fence, in_tail = {}, set(), None, None, False
     rest = []
     for line in text.splitlines(keepends=True):
@@ -213,21 +216,19 @@ def proposal_sections(text):
             sections[current] += line
         else:
             rest.append(line)
-    return sections, "".join(rest)
+    return sections, "".join(rest), seen
 
 
 def compose_issue(issue, proposal_text):
     parts = [f"# Issue {issue['ticket_id']}: {issue.get('title', '')}\n\n", issue.get("body") or "", "\n"]
     if proposal_text is None:
         return "".join(parts)
-    sections, rest = proposal_sections(proposal_text)
-    for relay, names, required in PROPOSAL_BLOCKS:
-        found = [sections[n] for n in names if n in sections]
-        if required and len(found) < len(names):
-            missing = ", ".join(f"`{n}`" for n in names if n not in sections)
-            raise FetchError(f"the proposal has no {missing} heading line")
-        if not found:
-            continue
+    sections, rest, seen = proposal_sections(proposal_text)
+    missing = [h for h in REQUIRED_HEADINGS if h not in seen]
+    if missing:
+        raise FetchError("the proposal has no " + ", ".join(f"`{h}`" for h in missing) + " heading line")
+    for relay, names in PROPOSAL_BLOCKS:
+        found = [sections[n] for n in names]
         if len(names) == 1:  # the relay heading replaces the section's own
             found = [found[0].split("\n", 1)[1].lstrip("\n") if "\n" in found[0] else ""]
         parts += [f"\n{relay}\n\n", *found]
