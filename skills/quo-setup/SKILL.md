@@ -407,7 +407,7 @@ The inspector writes nothing and creates no file; it emits one JSON object to st
 
 1. **Opt-out marker first.** When `opt_out_marker_present` is true, say nothing at all and move on — no prompt, no writes, no announcement. This short-circuits the WHOLE step, including the refresh branch below: an operator who chose "run unguarded — don't ask again" gets silence even when a stale producer configuration is detected. The direct-invocation entry point overrides this.
 
-2. **Already-configured-and-current second.** When `producer_state` is `direct` or `wrapped` AND `producer_current` is true, print one line — `The context-usage gauge producer is already configured.` — and move on with no question. Configured but not current: refresh it without a gate. Say so, name any higher-precedence sources that may outrank it, run `install-statusline`, and report as *Act* says.
+2. **Already-configured-and-current second.** When `producer_state` is `direct` or `wrapped` AND `producer_current` is true, print one line — `The context-usage gauge producer is already configured.` — and move on with no question. Configured but not current: refresh it without a gate — say so, name any higher-precedence sources that may outrank it, run `install-statusline`, and report as *Act* says — unless that would move it to an older Python; then leave it and suggest the operator update their default Python.
 
 #### The gate
 
