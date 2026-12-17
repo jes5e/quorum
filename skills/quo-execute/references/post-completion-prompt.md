@@ -6,11 +6,11 @@
 
 | Parameter | `/quo-fix-issue` value | `/quo-execute` value |
 |---|---|---|
-| `<unit-commits>` | the commits `**Progress:**` records | the commits whose subjects carry the Epic's Tasks' `(<task-id>)` tokens |
+| `<unit-commits>` | the commits `**Progress:**` records | the commits whose messages carry the Epic's Tasks' `(<task-id>)` tokens |
 | `<unit-noun>` | `fix` | `Epic` |
 | `<spec-source>` | `the issue body, or bodies in batch mode — read each via bees show-ticket --ids <id>. Issue IDs in this session: <issue-id-1> <issue-id-2> ...` | `the Epic body and its Task bodies — read them via bees show-ticket --ids <epic-id> <task-id-1> <task-id-2> .... The spec the Plan Bee's reference_materials name is the secondary source; consult it when the diff vs. those bodies is ambiguous.` |
 | `<compromise-tracker-path>` | the manifest's `**Compromise tracker:**` field, passed as a path, never as inlined contents | the same |
-| `<scope-notes>` | empty | `This review covers one Epic of Plan Bee <bee-id>. In PHASES 1–4, challenge only tracker entries numbered above <n> (the manifest's **Compromises reviewed:**); earlier entries were challenged at an earlier Epic's review. In PHASE 6, also check this Epic against earlier Epics' code, whose commits carry the subject prefix "Plan <bee-id>, Epic": **Contract drift** (ordering contracts, docstring claims, "this should never happen" comments the new code breaks), **Resource compounding** (new acquires from a resource an earlier Epic uses — model the aggregate), and **Symmetric-change gaps** (a new resource class — check earlier Epics' cleanup paths handle it). The project's Full test command ran at this Epic's end: <passed, or its failing output>. Report each failure as a [defect] blocker.` |
+| `<scope-notes>` | empty | `This review covers one Epic of Plan Bee <bee-id>. In PHASES 1–4, challenge only tracker entries numbered above <n> (the manifest's **Compromises reviewed:**); earlier entries were challenged at an earlier Epic's review. In PHASE 6, also check this Epic against earlier Epics' code, whose commits carry these Task tokens: <the (<task-id>) of every Task in the Bee's earlier done Epics>: **Contract drift** (ordering contracts, docstring claims, "this should never happen" comments the new code breaks), **Resource compounding** (new acquires from a resource an earlier Epic uses — model the aggregate), and **Symmetric-change gaps** (a new resource class — check earlier Epics' cleanup paths handle it). The project's Full test command ran at this Epic's end: <passed, or its failing output>. Report each failure as a [defect] blocker.` |
 
 ## Skeleton
 

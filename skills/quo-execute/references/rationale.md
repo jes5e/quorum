@@ -78,7 +78,7 @@ This file is read on demand by `/quo-execute` and `/quo-fix-issue`. It carries e
 ## Close-out and commit
 
 - `git add -A` is forbidden because other agents or processes may have in-flight changes in the working tree.
-- The commit subject's parenthesised ticket-ID token is a contract, not style: in `/quo-fix-issue`, the boundary checkpoint and the GitHub close block both `--grep` for it.
+- The commit message's parenthesised ticket-ID token is a contract, not style: `/quo-execute`'s Epic review finds Task commits by it, and in `/quo-fix-issue` the boundary checkpoint and the GitHub close block `--grep` for it. Under a project's own rules for commit messages it rides in the `Quorum-Ticket:` trailer, which `--grep` searches too; the parentheses delimit it, so a shorter ID never matches inside a longer one.
 - The close-out status flip is idempotent because a worker occasionally flips the status itself.
 - The Issue type has only `open` and `done`, so there is no in-flight status to set; the manifest's `## Lanes` carries the in-flight signal.
 - `Format` is the only rung the orchestrator runs before commit on its own initiative; the implementer lanes already validated, and re-running the suite wastes minutes per unit. The one exception is a target project whose CLAUDE.md requires a test run before a commit — then the orchestrator runs `Full test` too.
@@ -109,7 +109,7 @@ This file is read on demand by `/quo-execute` and `/quo-fix-issue`. It carries e
 ## Post-completion review
 
 - The scope is the units' own commits, each read as its own diff, plus the working tree and untracked files: review-round edits may sit uncommitted, and a range from a base also takes in work merged onto the branch, which its own review covers.
-- `/quo-execute` reviews once per Epic rather than once per run: a smaller diff reviews better and cheaper, and a defect is fixed before later Epics build on it, while that Epic's implementers can still be resumed. The Epic's Task commits are found from their subjects, not recorded SHAs, so they survive a session restart.
+- `/quo-execute` reviews once per Epic rather than once per run: a smaller diff reviews better and cheaper, and a defect is fixed before later Epics build on it, while that Epic's implementers can still be resumed. The Epic's Task commits are found from their messages, not recorded SHAs, so they survive a session restart.
 - The reviewer cannot see the run-start tree, so a change no ticket asked for is reported as likely pre-existing or an unticketed in-run edit, as an inference.
 - Post-completion lanes reuse every per-unit rule with the finding index as the unit, because a follow-up answering one finding of a whole-run sweep belongs to no ticket.
 - A post-completion abort closes out through the lane table alone, never through the aborted-unit close-out, because every unit is already `done` and committed.

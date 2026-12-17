@@ -216,7 +216,7 @@ python3 "<this skill's base directory>/../quo-execute/scripts/hive_commit.py" st
 python "<this skill's base directory>\..\quo-execute\scripts\hive_commit.py" stage --hive plans --hive specs
 ```
 
-Commit with the subject `Plan feature: <title> (<plan-bee-id>)`. When it prints nothing, commit nothing and say `Plan stored in bees; no in-repo changes to commit.` An earlier commit by an inline `/quo-file-issue` is expected. Never push. Set `**Phase:** complete`.
+Commit with the subject `Plan feature: <title> (<plan-bee-id>)`. Where the project has its own rules for commit messages, every commit message this skill writes follows them instead. Under those rules, when the subject this skill names for a commit carries a parenthesised ticket ID, its message also carries the trailer `Quorum-Ticket: (<that ID>)`, where `git log --grep` finds it. When the helper prints nothing, commit nothing and say `Plan stored in bees; no in-repo changes to commit.` An earlier commit by an inline `/quo-file-issue` is expected. Never push. Set `**Phase:** complete`.
 
 **Next steps.** Above the choices, say that the next skill re-reads everything from bees and disk, so a fresh session gives it the full context budget; same-session work fits only a Bee with one or two Epics. Fire the next-steps gate:
 

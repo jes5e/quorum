@@ -242,7 +242,7 @@ Follow the review skills' routing trailer literally — `**Your next tool use MU
 1. Mark the Task `status=done`, and any of its Subtasks the Doc Writer, which has no shell, could not flip.
 2. Run the `Format` command from `## Build Commands`. Run the `Full test` command from `## Build Commands` only when the target project's CLAUDE.md requires a test run before a commit; the orchestrator runs no other rung on its own initiative. Give either command the Bash `timeout` parameter (max `600000` ms) when long; past that, `Bash(run_in_background: true)` and wait for the completion notification.
 3. Run `git status`; stage agent-reported files plus formatting changes to files this Task's agents touched. Stage the in-repo Plans hive with `python3 "<this skill's base directory>/scripts/hive_commit.py" stage --hive plans` (PowerShell `python "<this skill's base directory>\scripts\hive_commit.py" stage --hive plans`). **Do NOT blindly `git add -A`**.
-4. Commit once with subject `Plan <bee-id>, Epic N, Task M — <task title> (<task-id>)` (the `N` and `M` ordinals come from the ticket titles, and `<task title>` is the Task's title after its `Task M — ` prefix). **NEVER push to remote — committing only.**
+4. Commit once with subject `Plan <bee-id>, Epic N, Task M — <task title> (<task-id>)` (the `N` and `M` ordinals come from the ticket titles, and `<task title>` is the Task's title after its `Task M — ` prefix). Where the project has its own rules for commit messages, every commit message this skill writes follows them instead. Under those rules, when the subject this skill names for a commit carries a parenthesised ticket ID, its message also carries the trailer `Quorum-Ticket: (<that ID>)`, where `git log --grep` finds it. **NEVER push to remote — committing only.**
 5. Mark every lane and `aborted-*` obligation at this Task `closed` and prune closed rows from `## Lanes` and `## Obligations`, and this Task's `## Rounds` rows once rendered below; rewrite `**Proposal:**` to `none`. Output:
 
 ```markdown
@@ -325,7 +325,7 @@ One markdown file per run at `<tempdir>/.quorum/compromises-<YYYYMMDD-HHMM>-<sho
 
 ## 11. Post-completion review
 
-This is the Epic-boundary review: it runs once per Epic, over that Epic's work. Its scope is the Epic's Task commits, found from their `(<task-id>)` subject tokens, plus uncommitted work and every untracked file `git ls-files --others --exclude-standard` lists. `Read` the manifest for `<compromise-tracker-path>` and `**Compromises reviewed:**`; if the manifest is missing or names another unit, stop and tell the user.
+This is the Epic-boundary review: it runs once per Epic, over that Epic's work. Its scope is the Epic's Task commits, found by `git log --grep` on the `(<task-id>)` tokens in their messages, plus uncommitted work and every untracked file `git ls-files --others --exclude-standard` lists. `Read` the manifest for `<compromise-tracker-path>` and `**Compromises reviewed:**`; if the manifest is missing or names another unit, stop and tell the user.
 
 Skip the review only when that scope is empty, or when every Task of the Epic closed in the text class (Section 4), and say so. Otherwise first run the `Full test` command once, with Section 8's `timeout` or background rule, for the prompt's `<scope-notes>`; this is where the run checks that the Epic leaves the codebase green.
 

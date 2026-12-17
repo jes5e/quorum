@@ -167,7 +167,7 @@ python "<this skill's base directory>\..\quo-execute\scripts\hive_commit.py" sta
 
 `hive_commit.py` ships with `/quo-execute`; resolve it from this skill's base directory, shown in the skill invocation header, as the snippets do.
 
-When the helper prints a path, stage nothing else, then commit. **Do NOT `git add -A`** — other agents or processes may have in-flight changes in the working tree, and a blanket add would sweep them into this commit. The commit subject leads with the Issue title and appends the bare Issue ID once in trailing parentheses — `File issue: <title> (<issue-id>)`.
+When the helper prints a path, stage nothing else, then commit. **Do NOT `git add -A`** — other agents or processes may have in-flight changes in the working tree, and a blanket add would sweep them into this commit. The commit subject leads with the Issue title and appends the bare Issue ID once in trailing parentheses — `File issue: <title> (<issue-id>)`. Where the project has its own rules for commit messages, every commit message this skill writes follows them instead. Under those rules, when the subject this skill names for a commit carries a parenthesised ticket ID, its message also carries the trailer `Quorum-Ticket: (<that ID>)`, where `git log --grep` finds it.
 
 If the Issues hive lives outside the repo, the helper emits nothing and nothing is committed in this repo; tell the user the ticket is stored outside it.
 
