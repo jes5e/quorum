@@ -19,9 +19,9 @@ Usage
     ticket_bodies.py --issue <issue-id> [--proposal <proposal-file>]
 
 Writes `<tempdir>/.quorum/bodies-<task-id>-<role>-<suffix>.md` or
-`bodies-<issue-id>-<suffix>.md` (`<tempdir>` is Python's
-`tempfile.gettempdir()`: `/tmp` on most POSIX systems, `%TEMP%` on Windows),
-creating `.quorum` when absent, and prints the file's path.
+`bodies-<issue-id>-<suffix>.md` (`<tempdir>` is `/tmp` on POSIX and `%TEMP%`
+on Windows, literally; see `scratch_root`), creating `.quorum` private to the
+user when absent, and prints the file's path.
 
 A `--task` file holds, in order:
 
@@ -53,11 +53,14 @@ a contract heading repeated before the tail fails. Fenced blocks (``` or ~~~) ho
 Each run writes a new file from the sources as they stand, so a file written
 after an Approve carries the revision. The file is never deleted.
 
-Failure (exit 2): one line on stderr. A failed read writes no file.
+Failure (exit 2): one line on stderr. A failed read writes no file. A write the
+folder's permissions refuse (a sandbox that doesn't allow it, say) names the
+folder and how to allow it, since quorum writes its scratch files nowhere else.
 """
 
 import argparse
 import json
+import os
 import re
 import secrets
 import subprocess
@@ -238,13 +241,41 @@ def compose_issue(issue, proposal_text):
     return "".join(parts)
 
 
+def scratch_root():
+    """`/tmp` on POSIX, `%TEMP%` on Windows: the literal folder every skill names.
+
+    Never `tempfile.gettempdir()` on POSIX, which differs between processes on
+    macOS and under a sandbox (on Windows, only if `TEMP` is unset).
+    """
+    if os.name == "nt":
+        return Path(os.environ.get("TEMP") or tempfile.gettempdir())
+    return Path("/tmp")
+
+
 def write(stem, text):
-    directory = Path(tempfile.gettempdir()) / ".quorum"
-    directory.mkdir(parents=True, exist_ok=True)
+    directory = scratch_root() / ".quorum"
+    # Private to the user: the folder holds ticket text and run state.
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name != "nt":
+        try:
+            st = directory.stat()
+            if st.st_uid == os.getuid() and st.st_mode & 0o077:
+                directory.chmod(st.st_mode & 0o700)
+        except OSError:
+            pass
     path = directory / f"bodies-{stem}-{secrets.token_hex(3)}.md"
     with open(path, "w", encoding="utf-8", newline="") as fh:
         fh.write(text)
     return path
+
+
+def write_failure(exc):
+    """The one stderr line for a failed write."""
+    if isinstance(exc, PermissionError):
+        directory = scratch_root() / ".quorum"
+        return (f"cannot write {directory}: {exc.strerror}. Quorum writes its scratch files only there; "
+                "allow writes to it (a sandbox may be refusing them), or run /quo-setup, which checks it and offers to")
+    return " ".join(f"could not write the bodies file: {exc}".split())
 
 
 def main(argv=None):
@@ -283,7 +314,7 @@ def main(argv=None):
         try:
             path = write(args.issue, text)
         except OSError as exc:
-            print(" ".join(f"could not write the bodies file: {exc}".split()), file=sys.stderr)
+            print(write_failure(exc), file=sys.stderr)
             return 2
         print(path)
         return 0
@@ -304,7 +335,7 @@ def main(argv=None):
     try:
         path = write(f"{args.task}-{args.role}", compose(task, dependency_order(tagged), epic))
     except OSError as exc:
-        print(" ".join(f"could not write the bodies file: {exc}".split()), file=sys.stderr)
+        print(write_failure(exc), file=sys.stderr)
         return 2
     print(path)
     return 0

@@ -33,14 +33,13 @@ This file is read on demand by `/quo-execute` and `/quo-fix-issue`. The guard's 
 
 ## Why `missing` continues silently
 
-- `missing` means no producer is configured for this environment; the environment may override the operator's user-level status-line settings, so no reading is being published.
 - A run with no producer records `no reading` in the manifest and continues; it does not stop, and it does not ask. Gating on an absent reading interrupted every unit boundary of every unguarded run for a question whose answer never changed within a run.
 - The persistent opt-out marker at `<tempdir>/.quorum/context-guard-opt-out` records the same standing choice for an operator who never wants a producer; its presence changes nothing about the `missing` branch, which continues either way.
 - An operator who wants the guard configures a producer with `/quo-setup --configure-gauge-producer`; a freshly-configured producer begins publishing only in the next session.
 
 ## The gauge file contract
 
-- Path: `<tempdir>/.quorum/context-usage-<session_id>.json`, with `<tempdir>` the platform temporary directory.
+- Path: `<tempdir>/.quorum/context-usage-<session_id>.json`, with `<tempdir>` `/tmp` on POSIX and `%TEMP%` on Windows.
 - Required fields: `session_id`, and a `context_window` object carrying `used_percentage`.
 - Semantics: overwritten on every status-line refresh; a fresh file with a null or absent percentage reads as `no-reading`.
 - The helper's `read --session-id <trimmed-session-id>` subcommand prints exactly one of an integer percentage, `no-reading`, `stale`, or `missing`, and exits `0` for all four.

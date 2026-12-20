@@ -278,9 +278,9 @@ Skills write short-lived files to a scratch directory, `/tmp/.quorum/` on macOS 
 - the Analyst's current design proposal;
 - one gate file per question sent to a decider.
 
-The context-usage gauge files and the opt-out marker are written by a Python helper into the `.quorum` directory of Python's temp directory. That's `/tmp/.quorum/` on most Linux systems, `$TMPDIR/.quorum/` on macOS (under `/var/folders/`), and `%TEMP%\.quorum\` on Windows.
+The context-usage gauge files and the opt-out marker go there too. Quorum's helpers make the directory readable only by you when they run. If you run Claude Code's sandbox, `/quo-setup` checks that the directory is writable from the shell, and offers to allow it if not.
 
-Skills never delete these files: the footprint is small, and they help when you investigate a run that went wrong. You can delete these directories **between** runs. Don't delete them **during** a run, or while a stopped run waits to be resumed, because the run's state file and compromise tracker are not recreated. Deleting the gauge helper's `.quorum` directory (the `$TMPDIR` one on macOS) also removes the opt-out marker, so setup will offer the gauge step again.
+Skills never delete these files: the footprint is small, and they help when you investigate a run that went wrong. You can delete the directory **between** runs. Don't delete it **during** a run, or while a stopped run waits to be resumed, because the run's state file and compromise tracker are not recreated. Deleting it also removes the opt-out marker, so setup will offer the gauge step again.
 
 ## Reference
 
@@ -288,7 +288,7 @@ Skills never delete these files: the footprint is small, and they help when you 
 
 This is the contract for the reading the context guard uses, for anyone writing their own producer. The bundled helper `skills/quo-setup/scripts/context_gauge.py` follows it.
 
-- **Location:** one file per session, `<tempdir>/.quorum/context-usage-<session_id>.json`. Here `<tempdir>` is Python's `tempfile.gettempdir()` (see [Scratch files](#scratch-files)), and `<session_id>` is the Claude Code session id.
+- **Location:** one file per session, `<tempdir>/.quorum/context-usage-<session_id>.json`. Here `<tempdir>` is `/tmp` on macOS and Linux and `%TEMP%` on Windows (see [Scratch files](#scratch-files)), and `<session_id>` is the Claude Code session id.
 - **Content:** a top-level `session_id` string and a `context_window` object, written as received from the status-line payload:
 
   ```json
@@ -311,7 +311,7 @@ python3 <skills-dir>/quo-setup/scripts/context_gauge.py read --session-id <id>
 python <skills-dir>\quo-setup\scripts\context_gauge.py read --session-id <id>
 ```
 
-It prints a percentage, or `no-reading`, `stale`, or `missing`. A malformed file makes it exit non-zero with the problem on stderr. For the reasoning behind the contract, see [the contributor notes](docs/doc-writing-guide.md#the-context-gauge-file-contract).
+It prints a percentage, or `no-reading`, `stale`, or `missing`; with `missing` it also writes a diagnostic line to stderr. A malformed file makes it exit non-zero with the problem on stderr. For the reasoning behind the contract, see [the contributor notes](docs/doc-writing-guide.md#the-context-gauge-file-contract).
 
 ### Bundled helper scripts
 

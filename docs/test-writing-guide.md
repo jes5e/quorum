@@ -26,8 +26,8 @@ Register each helper exactly once in `tests/conftest.py` as a repo-root-relative
 
 ## Fixtures and isolation rules
 
-- **`tmp_path` for all file I/O.** No test writes to the repo tree or the real tempdir. Unit-layer code that resolves `tempfile.gettempdir()` gets redirected with `monkeypatch.setattr(mod.tempfile, "gettempdir", ...)` — always via `monkeypatch` (auto-undone), never a bare assignment, because `mod.tempfile` is the shared stdlib module object and a leaked patch is process-global.
-- **Copied env for subprocesses.** CLI-layer invocations that could write pass a copied `os.environ` with `TMPDIR`, `TEMP`, and `TMP` all pointed at `tmp_path` (platforms consult different variables).
+- **`tmp_path` for all file I/O.** No test writes to the repo tree or the real scratch folder. A helper resolves that folder through its own `scratch_root()` (the literal `/tmp` or `%TEMP%`), which unit-layer tests redirect with `monkeypatch.setattr(mod, "scratch_root", ...)`, always via `monkeypatch` (auto-undone), never a bare assignment.
+- **Copied env and the shim for subprocesses.** No environment variable moves `/tmp`, so CLI-layer invocations that could write run the helper through `tests/helper_shim.py`, which points `scratch_root()` at `QUORUM_TEST_SCRATCH_ROOT`, and pass a copied `os.environ` with that variable, plus `TMPDIR`, `TEMP` and `TMP`, pointed at `tmp_path`.
 - **Stub executables, not system tools.** When a helper shells out, stub the callee with a small Python file written under `tmp_path` and invoked via `sys.executable` (see `test_hive_commit.py`'s stub-`bees` technique) — never depend on `echo`, `git`, or another system binary being present or behaving identically across OSes. In-process, monkeypatch `mod.subprocess.run` with a fake `CompletedProcess` stub.
 - **No sleeping.** Time-dependent behavior takes an injectable `now` (unit layer) or ages files with `os.utime` (CLI layer).
 - **Scratch-file convention applies to tests too.** Anything a test deliberately leaves outside pytest-managed temp roots goes under `<tempdir>/.quorum/` and is never deleted by the test (CLAUDE.md `## Scratch-file convention`).

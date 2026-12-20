@@ -191,10 +191,10 @@ Gauge file
 ----------
     <tempdir>/.quorum/context-usage-<session_id>.json
 
-`<tempdir>` is the platform temporary directory (`tempfile.gettempdir()`), so
-this resolves correctly on POSIX and on Windows without per-OS branching. The
-directory is created if absent. The filename is keyed by session identifier so
-concurrent sessions in one environment never collide.
+`<tempdir>` is `/tmp` on POSIX and `%TEMP%` on Windows, literally (see
+`scratch_root`). The directory is created if absent, private to the user (mode
+700). The filename is keyed by session identifier so concurrent sessions in one
+environment never collide.
 
 Opt-out marker
 --------------
@@ -251,9 +251,12 @@ Reader output values
 - `stale` — the file exists but was last written longer ago than the freshness
   window. The producer appears to have stopped updating.
 - `missing` — no gauge file exists for this session, and the gauge directory is
-  absent or traversable. Usually means no producer is configured in this
-  environment. A gauge directory that cannot be traversed, or that is not a
-  directory at all, is reported as a malformed gauge instead — see `Exit codes`.
+  absent or traversable. A gauge directory that cannot be traversed, or that is
+  not a directory at all, is reported as a malformed gauge instead — see `Exit
+  codes`. With `missing`, `read` also writes one diagnostic line to stderr: the
+  path it looked at, and whether the user settings configure a producer. The
+  diagnosis is there because `missing` alone reads as "not configured" even when
+  a producer is installed and writing somewhere else.
 
 Fail-safe rules a consumer MUST honor
 -------------------------------------
@@ -515,19 +518,44 @@ def warn(message: str) -> None:
     print(message, file=sys.stderr)
 
 
-def gauge_dir() -> Path:
-    """Return the gauge directory path. Pure — creates nothing.
+def scratch_root() -> Path:
+    """Return the folder quorum's scratch directory sits in. Pure.
 
-    The temporary directory is resolved at call time, not captured at import
-    time, so a caller that redirects it sees the redirection take effect.
+    `/tmp` on POSIX and `%TEMP%` on Windows, the literal paths every skill's
+    prose names (`tempfile.gettempdir()` only if Windows has no `TEMP`). Never
+    `tempfile.gettempdir()` on POSIX: on macOS, and under a sandbox
+    that overrides `TMPDIR`, that is a different folder in each process, so the
+    producer (run by the status line) and the reader (run from an agent's shell)
+    would look in different places. Resolved at call time so tests can redirect
+    it.
     """
-    return Path(tempfile.gettempdir()) / GAUGE_DIR_NAME
+    if os.name == "nt":
+        return Path(os.environ.get("TEMP") or tempfile.gettempdir())
+    return Path("/tmp")
+
+
+def gauge_dir() -> Path:
+    """Return the gauge directory path. Pure — creates nothing."""
+    return scratch_root() / GAUGE_DIR_NAME
 
 
 def ensure_gauge_dir() -> Path:
-    """Return the gauge directory, creating it if absent. Never deletes."""
+    """Return the gauge directory, creating it if absent. Never deletes.
+
+    The directory holds ticket text and run state, so it is kept private to the
+    user: created with mode 700, and an existing one this user owns loses its
+    group and other bits (its owner bits are left alone). A failed tighten is
+    ignored; it never blocks the write.
+    """
     path = gauge_dir()
-    path.mkdir(parents=True, exist_ok=True)
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name != "nt":
+        try:
+            st = path.stat()
+            if st.st_uid == os.getuid() and st.st_mode & 0o077:
+                path.chmod(st.st_mode & 0o700)
+        except OSError:
+            pass
     return path
 
 
@@ -548,8 +576,8 @@ def gauge_path(session_id: str) -> Path:
 def opt_out_marker_path() -> Path:
     """Return the opt-out marker path. Pure — creates nothing.
 
-    Resolves the temporary directory at call time, exactly like `gauge_dir()`,
-    so a caller that redirects the tempdir sees the redirection take effect.
+    Resolved at call time through `gauge_dir()`, so the marker and the gauge
+    files can never be in different folders.
     """
     return gauge_dir() / OPT_OUT_MARKER_FILENAME
 
@@ -1040,8 +1068,8 @@ def classify_reading(
 
     # The evaluation order below is LOAD-BEARING; do not reorder the steps.
 
-    # (a) Missing beats everything: no file means no producer is configured
-    # here. Caught from `stat` rather than pre-checked with `exists()` so the
+    # (a) Missing beats everything: no file means nothing published a reading
+    # for this session here. Caught from `stat` rather than pre-checked with `exists()` so the
     # existence test and the mtime read are the same syscall (no TOCTOU gap).
     try:
         mtime = path.stat().st_mtime
@@ -1136,7 +1164,42 @@ def cmd_read(args) -> int:
         return fail(f"malformed gauge file {path}: {error}")
 
     print(reading)
+    if reading == READING_MISSING:
+        warn(f"no gauge file at {path}; {describe_configured_producer()}")
     return 0
+
+
+def describe_configured_producer() -> str:
+    """Say whether the user settings run a gauge producer. Read-only.
+
+    `read` adds this to `missing` so an installed producer that is not writing
+    where the reader looks is not mistaken for no producer at all.
+    """
+    # Advisory only: nothing here may raise, or `read` would exit non-zero after
+    # printing `missing`, which a guard treats as an untrustworthy reading.
+    settings_path = "the user settings"
+    command = None
+    try:
+        settings_path = user_settings_path()
+        settings = json.loads(settings_path.read_text(encoding="utf-8"))
+        status_line = settings.get("statusLine") if isinstance(settings, dict) else None
+        if isinstance(status_line, dict):
+            command = status_line.get("command")
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, RuntimeError):
+        return f"could not read {settings_path} to tell whether a gauge producer is configured"
+    if isinstance(command, str) and command:
+        state, _ = classify_status_line_command(command, str(Path(__file__).resolve()))
+        if state != "foreign":
+            return (
+                f"a gauge producer is configured in {settings_path}, but nothing has "
+                "written this session's gauge here"
+            )
+    return (
+        f"no gauge producer is configured in {settings_path}; "
+        "/quo-setup --configure-gauge-producer adds one"
+    )
 
 
 def cmd_inspect_statusline(args) -> int:
@@ -1399,7 +1462,7 @@ def cmd_install_statusline(args) -> int:
 
 def cmd_write_opt_out(args) -> int:
     # Reuse `ensure_gauge_dir()` so the marker lands beside the gauge files under
-    # the same `<tempdir>/.quorum/` directory, created if absent.
+    # the same `<tempdir>/.quorum/` directory, created private if absent.
     ensure_gauge_dir()
     marker_path = opt_out_marker_path()
     # Truncate-write (never append) so a repeated run rewrites byte-identical

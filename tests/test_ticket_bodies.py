@@ -17,6 +17,7 @@ from conftest import AGENT_ANALYST, TICKET_BODIES, load_script, read, script_pat
 
 mod = load_script(TICKET_BODIES)
 SCRIPT = script_path(TICKET_BODIES)
+SHIM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "helper_shim.py")
 
 EPIC_BODY = (
     "## Description\n\nEpic prose.\n\n"
@@ -56,7 +57,7 @@ def _serve(tickets):
 @pytest.fixture
 def store(monkeypatch, tmp_path):
     monkeypatch.setattr(mod.subprocess, "run", _serve(TICKETS))
-    monkeypatch.setattr(mod.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(mod, "scratch_root", lambda: tmp_path)
     return tmp_path
 
 
@@ -127,9 +128,39 @@ def test_store_failure_fails_with_one_line(monkeypatch, store, capsys):
 def test_unwritable_scratch_dir_fails_with_one_line(monkeypatch, store, capsys):
     blocker = store / "not-a-dir"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setattr(mod.tempfile, "gettempdir", lambda: str(blocker))
+    monkeypatch.setattr(mod, "scratch_root", lambda: blocker)
     code, out, err = _run(capsys, "--task", "t2.a", "--role", "engineer")
     assert code == 2 and out == "" and err.startswith("could not write the bodies file") and "\n" not in err
+
+
+@pytest.mark.parametrize("argv", [("--task", "t2.a", "--role", "engineer"), ("--issue", "t2.a")])
+def test_a_refused_write_names_the_folder_and_how_to_allow_it(monkeypatch, store, capsys, argv):
+    def refuse(*a, **k):
+        raise PermissionError(1, "Operation not permitted")
+    monkeypatch.setattr(mod, "open", refuse, raising=False)
+    code, out, err = _run(capsys, *argv)
+    assert code == 2 and out == "" and "\n" not in err
+    assert err.startswith(f"cannot write {store / '.quorum'}: Operation not permitted.")
+    assert "only there" in err and "/quo-setup" in err
+
+
+def test_the_scratch_root_is_literal_on_posix(monkeypatch):
+    if os.name == "nt":
+        monkeypatch.setenv("TEMP", "C:\\quorum-test-temp")
+        assert mod.scratch_root() == mod.Path("C:\\quorum-test-temp")
+    else:
+        monkeypatch.setenv("TMPDIR", "/somewhere/else")
+        monkeypatch.setattr(mod.tempfile, "tempdir", None)
+        assert mod.scratch_root() == mod.Path("/tmp")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX modes")
+def test_the_folder_is_created_private_and_an_open_one_is_tightened(store, capsys):
+    _run(capsys, "--task", "t2.a", "--role", "engineer")
+    assert stat.S_IMODE((store / ".quorum").stat().st_mode) == 0o700
+    (store / ".quorum").chmod(0o755)
+    _run(capsys, "--task", "t2.a", "--role", "engineer")
+    assert stat.S_IMODE((store / ".quorum").stat().st_mode) == 0o700
 
 
 def test_unknown_role_is_refused(store, capsys):
@@ -167,7 +198,7 @@ PROPOSAL = (
 @pytest.fixture
 def issue_store(monkeypatch, tmp_path):
     monkeypatch.setattr(mod.subprocess, "run", _serve({"b.i": ISSUE}))
-    monkeypatch.setattr(mod.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(mod, "scratch_root", lambda: tmp_path)
     proposal = tmp_path / "proposal-b.i-x.md"
     proposal.write_text(PROPOSAL, encoding="utf-8")
     return tmp_path, proposal
@@ -329,9 +360,11 @@ def test_cli_end_to_end_with_fake_store(tmp_path):
         encoding="utf-8",
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
-    env = dict(os.environ, PATH=str(bindir) + os.pathsep + os.environ["PATH"], TMPDIR=str(tmp_path))
-    result = subprocess.run([sys.executable, str(SCRIPT), "--task", "t2.a", "--role", "doc-writer"],
+    env = dict(os.environ, PATH=str(bindir) + os.pathsep + os.environ["PATH"],
+               QUORUM_TEST_SCRATCH_ROOT=str(tmp_path))
+    result = subprocess.run([sys.executable, str(SHIM), str(SCRIPT), "--task", "t2.a", "--role", "doc-writer"],
                             capture_output=True, text=True, env=env)
     assert result.returncode == 0, result.stderr
+    assert os.path.dirname(result.stdout.strip()) == str(tmp_path / ".quorum")
     text = open(result.stdout.strip(), encoding="utf-8").read()
     assert "W body" in text and "E body" not in text

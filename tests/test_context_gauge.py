@@ -3,13 +3,14 @@
 Two layers, per docs/test-writing-guide.md `## The two-layer pattern`:
 
 1. **Unit layer** — the helper is loaded in-process with `conftest.load_script`
-   and its pure functions are called directly. The platform temp directory is
-   redirected with `monkeypatch.setattr(mod.tempfile, "gettempdir", ...)` — via
-   `monkeypatch` and never a bare assignment, because `mod.tempfile` IS the
-   shared stdlib module object and a leaked patch would be process-global.
+   and its pure functions are called directly. The scratch root is redirected
+   with `monkeypatch.setattr(mod, "scratch_root", ...)`, always via `monkeypatch`.
 2. **CLI-contract layer** — the script is run as a subprocess and asserted on
    `returncode` / `stdout` / `stderr`. This is the layer that pins the contract
-   the installer and the consuming skills branch on.
+   the installer and the consuming skills branch on. The helper resolves its
+   folder literally (`/tmp` on POSIX), so no environment variable redirects a
+   subprocess: each runs through `tests/helper_shim.py`, which moves the root
+   under the test's `tmp_path`.
 
 Assumed equality between the two session-id sources (SDD SR-4.4)
 ----------------------------------------------------------------
@@ -71,10 +72,16 @@ from conftest import CONTEXT_GAUGE, load_script, script_path
 mod = load_script(CONTEXT_GAUGE)
 SCRIPT = script_path(CONTEXT_GAUGE)
 
-# Captured at IMPORT time, before any test can monkeypatch `tempfile.gettempdir`.
+# The real scratch root, spelled literally (the helper's one definition) and
+# captured at IMPORT time, before any test can monkeypatch `mod.scratch_root`.
 # The safety fixture below keys on this so a test that leaks a patch cannot also
 # hide the leak by moving the directory the fixture inspects.
-REAL_TEMP_ROOT = Path(tempfile.gettempdir())
+REAL_TEMP_ROOT = (
+    Path(os.environ.get("TEMP") or tempfile.gettempdir()) if os.name == "nt" else Path("/tmp")
+)
+
+# Test-only: runs a helper with its scratch root moved (see the module docstring).
+SHIM = Path(__file__).resolve().parent / "helper_shim.py"
 
 # Spelled literally rather than read from `mod`, so a mutation of the helper's
 # own constant cannot relocate the directory the safety fixture watches.
@@ -294,8 +301,8 @@ def test_snapshot_helper_detects_a_same_size_overwrite(tmp_path):
 # ===========================================================================
 
 def _patch_tempdir(monkeypatch, tmp_path):
-    """Redirect the helper's temp-directory lookup at the module object it uses."""
-    monkeypatch.setattr(mod.tempfile, "gettempdir", lambda: str(tmp_path))
+    """Redirect the helper's scratch root to `tmp_path`."""
+    monkeypatch.setattr(mod, "scratch_root", lambda: tmp_path)
 
 
 def _seed(monkeypatch, tmp_path, session_id, text):
@@ -313,8 +320,7 @@ def _isolate_settings_env(monkeypatch, tmp_path, config_dir=None):
     Returns the fake home directory it points HOME/USERPROFILE at (created under
     `tmp_path`, not created on disk — callers that need the dir make it).
 
-    - Redirects the tempdir via `_patch_tempdir` (the in-process module-object
-      patch, because `tempfile.gettempdir()` caches its result in-process).
+    - Redirects the scratch root via `_patch_tempdir`.
     - Sets BOTH `HOME` and `USERPROFILE` to `tmp_path/home`: `Path.home()` is
       `os.path.expanduser("~")`, which reads `HOME` on POSIX and `USERPROFILE`
       on Windows, so both are required for the helper's per-OS-branch-free
@@ -322,8 +328,7 @@ def _isolate_settings_env(monkeypatch, tmp_path, config_dir=None):
       `HOMEPATH` are deleted so the Windows fallback chain cannot reach a real
       profile.
     - Also redirects `TMPDIR`/`TEMP`/`TMP` so any child process an in-process
-      call might spawn inherits the sandbox (the `mod.tempfile` patch does not
-      cross a process boundary).
+      call might spawn keeps its own temp files out of the real temp directory.
     - `config_dir=None` unsets `CLAUDE_CONFIG_DIR` (default `~/.claude`
       derivation); otherwise sets it to the given path.
 
@@ -386,6 +391,28 @@ def test_is_valid_session_id_rejects(bad):
 
 
 # --- directory creation ----------------------------------------------------
+
+def test_scratch_root_is_literal_whatever_the_temp_variables_say(monkeypatch):
+    # One definition: `/tmp` on POSIX, `%TEMP%` on Windows, never
+    # `tempfile.gettempdir()`, which a sandbox's TMPDIR moves per process.
+    monkeypatch.setenv("TMPDIR", "/somewhere/else")
+    monkeypatch.setattr(mod.tempfile, "tempdir", None)
+    if os.name == "nt":
+        monkeypatch.setenv("TEMP", "C:\\quorum-test-temp")
+        assert mod.scratch_root() == Path("C:\\quorum-test-temp")
+    else:
+        assert mod.scratch_root() == Path("/tmp")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX modes")
+def test_ensure_gauge_dir_creates_private_and_tightens_an_open_one(monkeypatch, tmp_path):
+    _patch_tempdir(monkeypatch, tmp_path)
+    target = mod.ensure_gauge_dir()
+    assert (target.stat().st_mode & 0o777) == 0o700
+    target.chmod(0o755)
+    mod.ensure_gauge_dir()
+    assert (target.stat().st_mode & 0o777) == 0o700
+
 
 def test_ensure_gauge_dir_creates_and_is_idempotent(monkeypatch, tmp_path):
     _patch_tempdir(monkeypatch, tmp_path)
@@ -1735,17 +1762,42 @@ def test_detect_higher_precedence_sources_absent_managed_dir_is_empty(tmp_path):
 # ===========================================================================
 
 def _env_with_tempdir(tmp_path):
-    """A copied environment whose temp directory is `tmp_path` on every platform.
+    """A copied environment whose scratch root is `tmp_path` on every platform.
 
-    All three of TMPDIR / TEMP / TMP are set because `tempfile.gettempdir()`
-    consults them differently across platforms. Each subprocess is fresh, so the
-    in-process `tempfile.tempdir` cache is not a concern here.
+    `QUORUM_TEST_SCRATCH_ROOT` is what `tests/helper_shim.py` moves the helper's
+    root to. `TEMP` is the helper's own root on Windows, so a process spawned
+    without the shim (the installer's self-check) lands there too; `TMPDIR` and
+    `TMP` keep any other temp files out of the real temp directory.
     """
     env = dict(os.environ)
+    env["QUORUM_TEST_SCRATCH_ROOT"] = str(tmp_path)
     env["TMPDIR"] = str(tmp_path)
     env["TEMP"] = str(tmp_path)
     env["TMP"] = str(tmp_path)
     return env
+
+
+def _shim_python(tmp_path):
+    """An executable to pass as `install-statusline --python`, POSIX only.
+
+    The installer's self-check spawns the composed status-line command, which
+    runs the real script with no shim and so would write the real `/tmp/.quorum`.
+    This executable stands in for the interpreter and runs the script through
+    the shim instead. On Windows the helper's root is `TEMP`, which the copied
+    environment already redirects, so no stand-in is needed (returns `[]`).
+    """
+    if os.name == "nt":
+        return []
+    exe = tmp_path / "shim-python"
+    exe.write_text(
+        f"#!{sys.executable}\n"
+        "import runpy, sys\n"
+        f"sys.argv = [{str(SHIM)!r}, *sys.argv[1:]]\n"
+        f"runpy.run_path({str(SHIM)!r}, run_name='__main__')\n",
+        encoding="utf-8",
+    )
+    exe.chmod(0o755)
+    return ["--python", str(exe)]
 
 
 def _run(args, stdin=None, env=None, cwd=None):
@@ -1754,7 +1806,7 @@ def _run(args, stdin=None, env=None, cwd=None):
     # `inspect-statusline`'s default `--repo-root` (the current working
     # directory) without chdir'ing the test process itself.
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
+        [sys.executable, str(SHIM), str(SCRIPT), *args],
         input=stdin,
         capture_output=True,
         text=True,
@@ -2461,11 +2513,65 @@ def test_cli_read_creates_nothing_on_a_clean_temp_root(tmp_path):
     have to be kept in step with this one.
     """
     session_id = TEST_SESSION_PREFIX + "cli-read-clean"
-    res = _run(["read", "--session-id", session_id], env=_env_with_tempdir(tmp_path))
+    res = _run(["read", "--session-id", session_id], env=_isolated_cli_env(tmp_path))
     assert res.returncode == 0, res.stderr
     assert res.stdout == "missing\n"
     # ...and reading a session with no gauge brings nothing into existence.
     assert not (tmp_path / ".quorum").exists()
+
+
+@pytest.mark.parametrize(
+    "status_line, expected",
+    [
+        (None, "no gauge producer is configured in"),
+        ({"type": "command", "command": "my-own-status"}, "no gauge producer is configured in"),
+        ("producer", "a gauge producer is configured in"),
+        ("{not json", "could not read"),
+    ],
+    ids=["no-settings", "foreign", "producer", "unreadable"],
+)
+def test_cli_read_missing_says_where_it_looked_and_whether_a_producer_is_configured(
+    tmp_path, status_line, expected
+):
+    # The four-value stdout contract is unchanged; the diagnosis rides on stderr.
+    config = tmp_path / "cfg"
+    if status_line == "producer":
+        command = mod.compose_status_line_command(sys.executable, str(SCRIPT), None, "sh")
+        _seed_settings(config, {"statusLine": {"type": "command", "command": command}})
+    elif isinstance(status_line, str):
+        _seed_settings(config, status_line)
+    elif status_line is not None:
+        _seed_settings(config, {"statusLine": status_line})
+    session_id = TEST_SESSION_PREFIX + "cli-read-diagnosis"
+    res = _run(
+        ["read", "--session-id", session_id],
+        env=_isolated_cli_env(tmp_path, config_dir=config),
+    )
+    assert res.returncode == 0
+    assert res.stdout == "missing\n"
+    lines = res.stderr.strip().splitlines()
+    assert len(lines) == 1
+    assert str(_cli_gauge_path(tmp_path, session_id)) in lines[0]
+    assert expected in lines[0]
+
+
+def test_the_missing_diagnosis_never_raises_when_no_home_can_be_found(monkeypatch):
+    # `read` has already printed `missing`; a raise here would turn it into a
+    # non-zero exit, which a guard reads as an untrustworthy reading.
+    def no_home():
+        raise RuntimeError("Could not determine home directory.")
+    monkeypatch.setattr(mod, "user_settings_path", no_home)
+    assert mod.describe_configured_producer().startswith("could not read the user settings")
+
+
+def test_cli_read_is_silent_on_stderr_for_a_reading(tmp_path):
+    session_id = TEST_SESSION_PREFIX + "cli-read-quiet"
+    _seed_cli_gauge(
+        tmp_path, session_id,
+        json.dumps({"session_id": session_id, "context_window": {"used_percentage": 12}}),
+    )
+    res = _run(["read", "--session-id", session_id], env=_env_with_tempdir(tmp_path))
+    assert res.stdout == "12\n" and res.stderr == ""
 
 
 # --- read: error paths -----------------------------------------------------
@@ -3044,7 +3150,8 @@ def test_compose_status_line_command_has_exactly_one_produce_token(wrap):
 #   test). `--no-self-check` removes the subprocess-spawn variable from every
 #   other test.
 # - Those self-check invocations all run under `_isolated_cli_env(tmp_path,
-#   config_dir=...)`, whose TMPDIR/TEMP/TMP are inherited by the spawned shell, so
+#   config_dir=...)`, inherited by the spawned shell, and those that expect a
+#   write pass `_shim_python(tmp_path)` as `--python` on POSIX, so
 #   the self-check gauge lands at
 #   `tmp_path/".quorum"/"context-usage-quo-setup-self-check.json"` — never the
 #   developer's real temp dir. `test_cli_install_statusline_self_check_verifies`
@@ -3053,7 +3160,7 @@ def test_compose_status_line_command_has_exactly_one_produce_token(wrap):
 # - The one in-process test (`os.replace` failure) never runs a real self-check:
 #   it calls `cmd_install_statusline` with the no-self-check flag under
 #   `_isolate_settings_env`, whose `_patch_tempdir` patches only the in-process
-#   `mod.tempfile` object and would NOT redirect a spawned child, so it disables
+#   module and would NOT redirect a spawned child, so it disables
 #   the spawn rather than crossing the boundary.
 
 
@@ -3300,7 +3407,7 @@ def test_cli_install_statusline_self_check_verifies(tmp_path):
     # spawned producer's gauge lands under tmp_path.
     config = tmp_path / "cfg"
     res = _run(
-        ["install-statusline"],
+        ["install-statusline", *_shim_python(tmp_path)],
         env=_isolated_cli_env(tmp_path, config_dir=config),
     )
     assert res.returncode == 0, res.stderr
@@ -3453,8 +3560,9 @@ def test_cli_mutating_subcommands_delete_nothing(tmp_path):
     env = _isolated_cli_env(tmp_path, config_dir=config)
     # A with-self-check install (fresh → installs and spawns), a --no-self-check
     # install (now already-configured), and a write-opt-out.
-    assert _run(["install-statusline"], env=env).returncode == 0
-    assert _run(["install-statusline", "--no-self-check"], env=env).returncode == 0
+    shim_python = _shim_python(tmp_path)
+    assert _run(["install-statusline", *shim_python], env=env).returncode == 0
+    assert _run(["install-statusline", "--no-self-check", *shim_python], env=env).returncode == 0
     assert _run(["write-opt-out"], env=env).returncode == 0
 
     for path, original in before.items():

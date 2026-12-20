@@ -57,7 +57,7 @@ The Specs hive is a **top-level** hive.
 - The invocation carries the gauge-producer argument (`--configure-gauge-producer`), **or**
 - the request asks only for the gauge producer (nothing else about hives, docs, or build commands).
 
-When either trigger applies, go straight to `### Configure the context-usage gauge producer (optional)`, run it, report its outcome, and **stop**. Do **not** run Prerequisites, fast-path detection, hive configuration, Documentation Locations, the PRD/SDD bootstrap, Build Commands, or Next Steps — none of them.
+When either trigger applies, run `#### Scratch folder`, then go straight to `### Configure the context-usage gauge producer (optional)`, run it, report its outcome, and **stop**. Do **not** run the rest of Prerequisites, fast-path detection, hive configuration, Documentation Locations, the PRD/SDD bootstrap, Build Commands, or Next Steps — none of them.
 
 This path needs neither bees nor a configured repo; it touches only the operator's user settings and the opt-out marker.
 
@@ -91,6 +91,10 @@ pipx install bees-md
 If pipx is missing, install it with the platform's package manager or `python -m pip install --user pipx`.
 
 bees-md requires Python 3.10+. After install, the bees binary lives under the user's local-binary directory: `~/.local/bin/bees` on POSIX, `%USERPROFILE%\.local\bin\bees.exe` (or wherever pipx put it) on Windows. Documentation: https://github.com/gabemahoney/bees
+
+#### Scratch folder
+
+Quorum writes scratch files only under `/tmp/.quorum/` (`%TEMP%\.quorum` on Windows). Confirm this session's shell can create and write into it. If not (a sandbox may not allow it), stop: tell the user how to allow it, and offer to add the allowance to their sandbox settings, which only they can approve, here.
 
 ### Fast-path detection (new-machine re-registration)
 
@@ -467,7 +471,7 @@ The opt-out marker lives at `<tempdir>/.quorum/context-guard-opt-out` (on POSIX,
 
 #### Troubleshooting
 
-If the status line is blank or the workflow has no reading, re-run the inspector: a producer that isn't current means re-offering this step; a current one whose `read` says `missing` usually can't write `/tmp/.quorum` (`%TEMP%\.quorum`).
+If the status line is blank or the workflow has no reading, re-run the inspector: a producer that isn't current means re-offering this step.
 
 ### Next Steps
 
