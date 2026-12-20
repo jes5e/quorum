@@ -12,7 +12,7 @@ guid: 3vawfcnihkwh3trwep6yw69hgo2exwka
 
 ## Description
 
-GitHub issues #11 and #12 come from a greenfield project's first `/quo-setup` (2026-12-19). Triage is in `~/.quorum-overseer/triage-setup-result.md`. #13 (no README) and #16 (no .gitignore) get no change here. #16's pollution is predicted, not observed, and both raise a scope question that's parked for the operator.
+GitHub issues #11 and #12 come from a greenfield project's first `/quo-setup` (2026-12-19). Triage is in `~/.quorum-overseer/triage-setup-result.md`. #13 (no README) and #16 (no .gitignore) are included by the operator's decision (see Goal).
 
 Operator direction (2026-12-20): fix the real greenfield issues as independently as possible, keeping quorum simple. Separately (2026-12-19): quorum should do or offer what it can, rather than leave a human to read and follow instructions.
 
