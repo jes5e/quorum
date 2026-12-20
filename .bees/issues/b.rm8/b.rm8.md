@@ -1,7 +1,7 @@
 ---
 id: b.rm8
 type: bee
-title: 'First-decider playbook gaps from a greenfield run: authority default, worker worktrees, rules carrier, supervisor item (GitHub #15, #18-#20)'
+title: 'First-decider playbook gaps from a greenfield run: authority default, worker worktrees, rules carrier, supervisor item, tmux names (GitHub #15, #18-#21)'
 parent: null
 reference_materials: null
 created_at: '2026-12-20T17:15:08.228814'
@@ -12,7 +12,7 @@ guid: rm8ynhc8egc6for7fh7syrcvovsthxgw
 
 ## Description
 
-GitHub issues #15, #18, #19 and #20 come from a greenfield project's first decider (2026-12-19 and 12-20). Each one is a real-run gap in what `/quo-decider-takeover`'s first-decider path has the playbook cover. The triage and evidence are in `~/.quorum-overseer/triage-decider-result.md`. #21 and #22 are out of quorum's scope (agent-director or container), so they get no change here.
+GitHub issues #15, #18, #19 and #20 come from a greenfield project's first decider (2026-12-19 and 12-20). Each one is a real-run gap in what `/quo-decider-takeover`'s first-decider path has the playbook cover. The triage and evidence are in `~/.quorum-overseer/triage-decider-result.md`. #21 was added later (see Goal); #22 is out of quorum's scope.
 
 Operator direction (2026-12-20): fix the real greenfield issues as independently as possible, keeping quorum simple; ask only about real decisions.
 
