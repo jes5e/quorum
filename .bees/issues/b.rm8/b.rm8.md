@@ -2,10 +2,11 @@
 id: b.rm8
 type: bee
 title: 'First-decider playbook gaps from a greenfield run: authority default, worker worktrees, rules carrier, supervisor item (GitHub #15, #18-#20)'
-status: open
-created_at: '2026-12-20T17:15:08.228814'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-20T17:15:08.228814'
+status: open
+schema_version: '0.1'
 guid: rm8ynhc8egc6for7fh7syrcvovsthxgw
 ---
 
@@ -22,6 +23,11 @@ The fixes, each one goal sentence or a restructured clause, mostly in takeover's
 - **#18:** each worker that changes files gets its own git worktree (a standing instruction), and the playbook covers what worker sessions are for.
 - **#19:** the playbook carries, at its top, that rules the user gives go into it at once.
 - **#20:** the supervisor item asks what starts the workers and successors, noting that a first decider is started by hand either way.
+- **#21 (added 2026-12-20, overseer's verdict reversed):** in `references/agent-director.md` **First prompt and names**, give the tmux session name the same value as the messaging name (`--tmux-session-name`), so the operator can find and attach to every session by its name.
+  - **Evidence:** the qp project's decider ran outside claude-secure-container and followed quorum's reference exactly, which gave every session agent-director's default `<cwd>-<id>`. The operator couldn't tell sessions apart and wrote a ~120-line attach helper.
+  - **Why quorum:** inside the container, the `sandbox-decider` skill already prescribes the matching names, so quorum's reference is the only carrier outside it.
+  - **Size:** about +20 words.
+  - **Out of scope:** #22, the attach helper, stays out.
 
 ## Constraints
 
