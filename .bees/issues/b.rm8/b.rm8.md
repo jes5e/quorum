@@ -5,7 +5,7 @@ title: 'First-decider playbook gaps from a greenfield run: authority default, wo
 parent: null
 reference_materials: null
 created_at: '2026-12-20T17:15:08.228814'
-status: open
+status: done
 schema_version: '0.1'
 guid: rm8ynhc8egc6for7fh7syrcvovsthxgw
 ---
@@ -43,3 +43,30 @@ The fixes, each one goal sentence or a restructured clause, mostly in takeover's
 - **Process:** a hand edit with cold reviews under the exit rule, and `/review-quorum-changes` by a fresh agent before Checkpoint 1.
 - **No design checkpoint:** the operator pre-authorized fixing real issues. Draft, review, then a checkpoint with the post-change report.
 
+## Closed (2026-12-20)
+
+Merged as b72bdb5, one squashed commit on a86de7d. This was under the operator's pre-authorization ("as this work gets done, if you're sure it's solid, merge it"). The work was Worker 4's; its checkpoint is ~/.quorum-overseer/brm8-checkpoint-1.md. Full test passes on main (725), run by the overseer, who also read the shipped diff.
+
+**Net shipped: +112 words.** Takeover +97, agent-director reference +19, handoff −4.
+
+### What landed
+
+The first-decider checklist is now a list. It covers:
+- the default for decision authority (#15);
+- what worker sessions run (#18);
+- which supervisor starts the workers and each successor (#20).
+
+Successor naming left the checklist, and handoff's default covers it. Each worker that changes files gets its own worktree; if the sandbox refuses it, the decider says how to allow it and offers to (#18). "Record new rules now" keeps a line at the playbook's top (#19). The tmux session name matches the messaging name (#21). The README followed.
+
+### Reviews
+
+`/review-quorum-changes` found nothing that must change. Two cold rounds followed, both wording only, and the lane closed.
+
+### Watch
+
+The next first decider should show:
+- the authority default recommended;
+- worktrees per worker;
+- the playbook's top line;
+- the supervisor recorded for successors;
+- tmux names matching the messaging names.
