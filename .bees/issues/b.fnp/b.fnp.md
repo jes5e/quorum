@@ -3,12 +3,13 @@ id: b.fnp
 type: bee
 title: 'Scratch namespace has two definitions on macOS; gauge reader and producer
   disagree (GitHub #14)'
-status: open
-created_at: '2026-12-19T19:06:19.874921'
-schema_version: '0.1'
+parent: null
 reference_materials:
 - value: https://github.com/jes5e/quorum/issues/14
   resolver: github-issue
+created_at: '2026-12-19T19:06:19.874921'
+status: open
+schema_version: '0.1'
 guid: fnpv214my5gztirabfef3coup293p6sy
 ---
 
@@ -21,7 +22,10 @@ On macOS, quorum's scratch namespace has two definitions that disagree: CLAUDE.m
 The overseer's review comment on #14:
 1. One literal definition in CLAUDE.md `## Scratch-file convention`: `/tmp/.quorum` on POSIX, `%TEMP%\.quorum` on Windows. Carry it into the review-criteria bullet and `docs/doc-writing-guide.md` `## The context-gauge file contract`.
 2. README: an operator running Claude Code's sandbox must allow writes to `/tmp/.quorum`. That's operator-owned; no skill arranges it.
-3. Then the helpers: `context_gauge.py` `gauge_dir()` and `ticket_bodies.py`, with their tests. Also the issue's Finding 2: `missing` names the searched directory and checks installer state before saying no producer is configured. Change the installed copy and the checkout copy together.
+3. Then the helpers: `context_gauge.py` `gauge_dir()` and `ticket_bodies.py`, with their tests. Also the issue's Finding 2: say where a `missing` reading looked, and check installer state before saying no producer is configured.
+   - The `read` result is a four-value stdout contract (an integer, `no-reading`, `stale` or `missing`; `quo-execute/references/context-guard.md`). Both orchestrators' guard steps and the decider takeover and handoff skills branch on it. Finding 2 must keep that contract, or change every reader in the same pass.
+   - The misdiagnosis lives in reader prose (`context-guard.md`'s "`missing` means no producer is configured", and takeover's advice to run `--configure-gauge-producer`).
+   - The status-line producer and the installed skills run main's copy, so the fix reaches both at merge (the containers at the operator's `./run --refresh-skills`). A live check before merge must run producer and reader from the same tree.
 
 Watch for the gap the review named: `ticket_bodies.py` writes from inside the sandbox, so it depends on step 2.
 
