@@ -21,13 +21,20 @@ Operator direction (2026-12-20): fix the real greenfield issues as independently
 The fixes, each one goal sentence or a restructured clause, mostly in takeover's first-decider checklist (line 48) and its standing instructions:
 - **#15:** a recommended default for the decider's own decision authority (the operator's words from the run), and successor naming dropped from the checklist (handoff's default covers it; README:233 follows).
 - **#18:** each worker that changes files gets its own git worktree (a standing instruction), and the playbook covers what worker sessions are for.
-- **#19:** the playbook carries, at its top, that rules the user gives go into it at once.
+- **#19:** reword takeover's existing "Record new rules now" standing instruction so the decider also keeps a line at the playbook's top saying to record rules at once. This uses no separate checklist item, so it reaches successors on older playbooks too, and the rule keeps one home.
 - **#20:** the supervisor item asks what starts the workers and successors, noting that a first decider is started by hand either way.
 - **#21 (added 2026-12-20, overseer's verdict reversed):** in `references/agent-director.md` **First prompt and names**, give the tmux session name the same value as the messaging name (`--tmux-session-name`), so the operator can find and attach to every session by its name.
   - **Evidence:** the qp project's decider ran outside claude-secure-container and followed quorum's reference exactly, which gave every session agent-director's default `<cwd>-<id>`. The operator couldn't tell sessions apart and wrote a ~120-line attach helper.
   - **Why quorum:** inside the container, the `sandbox-decider` skill already prescribes the matching names, so quorum's reference is the only carrier outside it.
   - **Size:** about +20 words.
   - **Out of scope:** #22, the attach helper, stays out.
+
+## Not changed, with reasons
+
+- handoff step 1's state-file list and the §6 isolation gate in execute and fix-issue (#18 points 2 and 4): once each worker gets its own worktree, no run failed on either;
+- `delegated-gates.md` (#15's suggestion): a decider applies its playbook, and no run showed a conflict.
+
+Context for #18: `git worktree add` fails inside Claude Code's Bash sandbox because `.git/worktrees` is read-only there. It fails loudly and the decider asks the user, so it earns no text. Check that sdd:1060 still holds when README:233 changes.
 
 ## Constraints
 
