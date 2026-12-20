@@ -8,7 +8,7 @@ reference_materials:
 - value: https://github.com/jes5e/quorum/issues/14
   resolver: github-issue
 created_at: '2026-12-19T19:06:19.874921'
-status: open
+status: done
 schema_version: '0.1'
 guid: fnpv214my5gztirabfef3coup293p6sy
 ---
@@ -33,3 +33,34 @@ Watch for the gap the review named: `ticket_bodies.py` writes from inside the sa
 
 This is a contract change to the scratch-file convention, so it's a hand edit on a branch with cold reviews and `/review-quorum-changes`. Checkpoint 1 is design plus the reader/writer inventory, with no edits.
 
+## Closed (2026-12-19)
+
+Merged as one squashed commit, a0acc48, on d80b1d8. The operator said "merge it". The work was Worker 2's; its checkpoints are ~/.quorum-overseer/bfnp-checkpoint-1.md and -2.md. Full test passes on main (725), run by the overseer.
+
+### What landed
+
+- **One scratch-folder definition:** `/tmp/.quorum` on POSIX, `%TEMP%\.quorum` on Windows. CLAUDE.md states it once, and both helpers compute it literally.
+- **Privacy:** the helpers create the folder 700, and strip group and other bits from an existing folder the user owns.
+- **Refused writes:** `/quo-setup` checks it can write there. If it can't, it stops, says how to allow it, and offers to add the allowance with the user's approval. `ticket_bodies.py`'s permission-error line says the same. Nothing falls back to another folder.
+- **`read` on `missing`:** stdout keeps its four values and exit codes. A stderr line names the searched path and whether a producer is configured. `context-guard.md` and takeover stop calling it "not configured".
+
+### Size
+
+Net +28 shipped words. Setup +51, context-guard −22, takeover −1.
+
+### Reviews
+
+`/review-quorum-changes` ran on the design and on the diff. Two cold rounds followed: round 1 caught a crash path in the diagnosis (`read` could exit non-zero after printing `missing`), now fixed with a test, and round 2 was wording only.
+
+### Live check
+
+Unsandboxed, on this Mac: read returned 41. The sandboxed runbook was skipped, because the operator's normal sessions here are unsandboxed, #14's author verified the patched reader inside the sandbox, and a test covers the refused-write line.
+
+### Sync
+
+Safe now. The macOS opt-out marker moves, so the gauge step is offered once more.
+
+### Watch
+
+- The operator's other (sandboxed) computer, where #14 was found: after `git pull` and `/quo-setup --configure-gauge-producer`, its decider's gauge reads a number.
+- `ls -ld ~/.quorum-scratch` after a container helper run: still owned by the operator.
