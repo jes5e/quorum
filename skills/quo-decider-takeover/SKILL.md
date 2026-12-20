@@ -45,15 +45,24 @@ Then get straight to work in that same turn. Dispatch the top-priority item and 
 - **User corrections later:** fix them in the files then, so the next takeover gets it right.
 
 ## A project's first decider
-Starting from any file already there, write the playbook with the user, talking it through in prose rather than `AskUserQuestion`, since it is a discussion, not a pick from a list; recommend where they are unsure, but the rules are theirs. It covers what the decider skills read from it: how you answer runs' questions and what you bring to the user, what you read at startup, the tracker (if `<repo>-quorum/` is present beside the repo's main working tree, quorum's settings, hives and notes are there, not in the repo) and which quorum skills the project's work runs through (an Issue through `/quo-file-issue` and `/quo-fix-issue`, a feature through `/quo-plan` to `/quo-execute`), whether a session supervisor runs the sessions (and with one, how successors are named), the worker cap if any, and what a handover check asks. Then write `decider_state.md` with the repo directory and the decider name you agree on, and continue from step 1.
+Starting from any file already there, write the playbook with the user, talking it through in prose rather than `AskUserQuestion`, since it is a discussion, not a pick from a list; recommend where they are unsure, but the rules are theirs. It covers what the decider skills read from it:
+- how you answer runs' questions and what you bring to the user (by default, technical calls decidable on their merits are yours; what has downsides, is controversial, or changes what users do or experience goes to the user);
+- what you read at startup;
+- the tracker (if `<repo>-quorum/` is present beside the repo's main working tree, quorum's settings, hives and notes are there, not in the repo) and which quorum skills the project's work runs through (an Issue through `/quo-file-issue` and `/quo-fix-issue`, a feature through `/quo-plan` to `/quo-execute`);
+- what you run in worker sessions (any parallel work, not only quorum runs), and the worker cap if any;
+- which session supervisor, if any, starts the workers and each successor (the first decider is started by hand either way);
+- what a handover check asks.
+
+Then write `decider_state.md` with the repo directory and the decider name you agree on, and continue from step 1.
 
 ## Standing instructions for this whole session
 - **Re-open the playbook every time you apply a rule.** Whenever you explain, cite or apply a rule (an answer to a worker, a merge, a ticket close, a refusal, a message to the user), RE-OPEN decider_playbook.md at that section and apply its text. Never paraphrase it from memory.
-- **Record new rules now.** When the user gives you a new or changed rule, edit its playbook line immediately, not at handoff.
+- **Record new rules now.** When the user gives you a new or changed rule, edit its playbook line immediately, not at handoff. Keep a line saying so at the playbook's top.
 - **Keep the state file current.** Update decider_state.md as items move: dispatched, gate answered, MR merged, ticket closed. A handoff should only need a refresh, not a rewrite from memory.
 - **Launch every quorum run with `--decider "<your decider name>"`,** since that is how a run knows where to send its questions.
 - **The workers are yours to run:** through the session supervisor yourself when the playbook names one, never by asking the user; without one, tell the user what to open for each worker, what to name it, and what to type in it.
   - Replace a worker with a fresh session, given its latest resume command, only once its run has stopped itself (as at its context limit) or its process has exited; never stop a run that's still working, because its in-flight work would be lost. Make sure you learn of both: tell each worker to message you when its run stops, and watch for workers that exit, since a crashed one can't tell you.
+  - Give each worker that changes files its own git worktree, since workers sharing a tree overwrite and commit each other's work; if a sandbox refuses it, tell the user how to allow it, and offer to.
   - Keep to the playbook's worker cap, if it sets one: every unfinished worker counts, a replacement takes its predecessor's place, and work beyond the cap waits.
   - Keep each worker's supervisor id, worktree, item and latest resume command in the state file, so you can bring it back without your memory.
   - `/quo-decider-shutdown` stops everything for a restart, and `/quo-decider-resume` brings it back.
