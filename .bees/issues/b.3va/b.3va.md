@@ -2,10 +2,11 @@
 id: b.3va
 type: bee
 title: 'quo-setup on a greenfield repo: review generated guides before the confirm gate; offer to commit what setup wrote (GitHub #11, #12)'
-status: open
-created_at: '2026-12-20T17:15:27.649129'
-schema_version: '0.1'
+parent: null
 reference_materials: null
+created_at: '2026-12-20T17:15:27.649129'
+status: open
+schema_version: '0.1'
 guid: 3vawfcnihkwh3trwep6yw69hgo2exwka
 ---
 
@@ -19,6 +20,7 @@ Operator direction (2026-12-20): fix the real greenfield issues as independently
 
 - **#11:** the guides setup generates get one cold review by a fresh agent before the user's confirm gate. It checks for errors, contradictions within and between the guides, and advice that doesn't fit the agreed stack. The findings come back as the reviewer's report, which is a contract between two agents. In the run, setup invented a SendMessage relay and lost about 20 minutes. Setup fixes what holds up, then asks the user to confirm. One round. This is one sentence replacing line 213's.
 - **#12, finding 2:** setup's own outputs (CLAUDE.md sections, docs, and the in-repo hives including their `.hive/` markers) end up untracked. A clone re-registers hives only from committed markers, and quorum's later commits never stage the markers (b.w74's exclusion stays). At the end, setup offers to commit exactly what it wrote, naming the files, and commits only those on a yes. No `git add -A`, and never push.
+- **#13 and #16 (operator decision, 2026-12-20: "Yes, readme and .gitignore for a new proj, even if they get updated"):** on a new or nearly empty repo, setup writes a starter README and a `.gitignore` suited to the agreed stack, each only where none exists. They go into the commit offer with the rest. Don't do this on someone else's project, where nothing of quorum's enters the repo.
 - **No change** to `hive_commit.py`.
 
 ## Evidence
