@@ -194,7 +194,7 @@ After hives are configured, set up the `## Documentation Locations` section in C
 
 If the section is absent, offer to configure it now or skip, saying quorum's agents read these docs as their source of truth.
 
-Walk the seven doc types in the section template below one at a time (batching is fine if each gets its own answer): for each, ask with `AskUserQuestion` whether the user has one (then collect its path in prose), wants it generated (the four guides only, below), or skips it. Never generate the PRD or SDD here; a skipped one goes to the bootstrap below. Offer `README.md` for customer-facing docs; the Doc Writer creates it during execution.
+Walk the seven doc types in the section template below one at a time (batching is fine if each gets its own answer): for each, ask with `AskUserQuestion` whether the user has one (then collect its path in prose), wants it generated (the four guides only, below), or skips it. Never generate the PRD or SDD here; a skipped one goes to the bootstrap below. Offer `README.md` for customer-facing docs.
 
 #### Generating docs
 
@@ -210,7 +210,7 @@ Generate each requested doc for the stack settled in `### The project's stack`:
 
 Each guide should be comprehensive but practical — opinionated defaults, not exhaustive references. Use the project's own technology choices as concrete examples throughout.
 
-After generating, ask the user to review the generated docs and confirm before proceeding.
+After generating, have one fresh agent, given the agreed stack, review the guides and return its findings as its report, not by message. Fix what holds up, then ask the user to review the guides and confirm before proceeding.
 
 #### Writing the CLAUDE.md section
 
@@ -474,6 +474,10 @@ The opt-out marker lives at `<tempdir>/.quorum/context-guard-opt-out` (on POSIX,
 If the status line is blank or the workflow has no reading, re-run the inspector: a producer that isn't current means re-offering this step.
 
 ### Next Steps
+
+On a new or nearly empty repo, write a starter README and a `.gitignore` suited to the agreed stack, each only where none exists, since every repo needs both.
+
+If setup wrote anything into the repo, name those files and offer to commit exactly them, adding any in-repo hive's untracked `.hive/` marker, never a tracked marker: a clone re-registers its hives only from committed markers, and quorum's later commits never stage them. Never `git add -A`, never push.
 
 Tell the user quorum is ready.
 
