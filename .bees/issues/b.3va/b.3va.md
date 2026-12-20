@@ -5,7 +5,7 @@ title: 'quo-setup on a greenfield repo: review generated guides before the confi
 parent: null
 reference_materials: null
 created_at: '2026-12-20T17:15:27.649129'
-status: open
+status: done
 schema_version: '0.1'
 guid: 3vawfcnihkwh3trwep6yw69hgo2exwka
 ---
@@ -33,3 +33,26 @@ The run (operator report on #11): the generated guides held one costly error, fo
 - **Process:** a hand edit with cold reviews under the exit rule, and `/review-quorum-changes` by a fresh agent before the checkpoint.
 - **No design checkpoint:** the operator pre-authorized fixing real issues. Draft, review, then a checkpoint with the post-change report.
 
+## Closed (2026-12-20)
+
+Merged as a07fe3d, one squashed commit on 2a051b3. This was under the operator's pre-authorization ("as this work gets done, if you're sure it's solid, merge it"). The work was Worker 2's; its checkpoint is ~/.quorum-overseer/b3va-checkpoint-1.md. Full test passes on main (725), run by the overseer, who also read the shipped diff.
+
+**Net shipped: +96 words** in `skills/quo-setup/SKILL.md`.
+
+### What landed
+
+- A fresh agent, given the agreed stack, reviews the generated guides before the confirm gate, and returns its findings as its report (#11).
+- On a new or nearly empty repo, setup writes a starter README and a stack-suited `.gitignore`, each only where none exists (#13 and #16, by the operator's decision).
+- If setup wrote anything into the repo, it offers to commit exactly those files, adding untracked `.hive/` markers and never tracked ones, never `git add -A`, never push (#12).
+- README's setup row and SDD's setup component line were updated to match.
+
+### Reviews
+
+`/review-quorum-changes` ran, followed by three cold rounds (rounds 1 and 2 had behavior findings on the marker decision; round 3 was wording only).
+
+### Watch
+
+The next greenfield setup should show:
+- the review's findings arriving as a report, not by message;
+- the commit offer including the markers;
+- the README and `.gitignore` written.
